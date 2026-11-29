@@ -985,6 +985,8 @@ function speak(s,prio,who){
 }
 // play-by-play (prio 0 chatter .. 3 goals)
 function say(s,prio){if(prio==null)prio=1;if(G.comm&&G.comm.t<1.2&&(G.comm.prio||0)>prio)return;G.comm={s,t:0,prio,who:1};speak(s,prio,1)}
+/* holiday season: now and then the booth wishes everyone happy holidays after a big moment */
+{const _sy=say;let hl=0;say=function(s,prio){const r=_sy.apply(this,arguments);try{const now=Date.now();if(window.OTHOL&&OTHOL.on()&&(prio==null?1:prio)>=2&&now-hl>45000&&Math.random()<.3&&!(G&&G.demo)){hl=now;setTimeout(()=>{try{_sy(OTHOL.line(),1)}catch(e){}},2800)}}catch(e){}return r}}
 // color commentator follows up after the big moments
 function color(s,delay){setTimeout(()=>{if(G.demo)return;G.comm={s,t:0,prio:1,who:2};speak(s,2,2)},delay||1900)}
 function drawComm(){
@@ -1167,7 +1169,7 @@ function drawPlayer(p){
   ctx.strokeStyle=col.t;ctx.lineWidth=Math.max(1,.25*u);ctx.stroke();
   if(u>1.4)txt(String(p.num),lean*.5,-8.3*u,2.4*u,col.num,900);
   ctx.fillStyle=col.skin;ctx.beginPath();ctx.arc(lean*1.1,-11.4*u,1.1*u,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle=col.hair;ctx.beginPath();ctx.arc(lean*1.1,-11.7*u,1.12*u,Math.PI*1.05,Math.PI*1.95);ctx.fill();
+  ctx.fillStyle=col.hair;ctx.beginPath();ctx.arc(lean*1.1,-11.7*u,1.12*u,Math.PI*1.05,Math.PI*1.95);ctx.fill();if(window.OTHOL)OTHOL.hat(ctx,lean*1.1,-11.4*u,1.12*u,fx);
   if(p.yc&&u>1)ctx.fillStyle='#ffd23f',ctx.fillRect(lean+1.4*u,-10.2*u,.7*u,1*u);
   ctx.restore();
 }
@@ -3112,3 +3114,4 @@ requestAnimationFrame(loop);
 </script>
 
 <p style="text-align:center;margin:0;padding:18px 16px 28px;font:600 15px system-ui,sans-serif"><a href="./" onclick="if(history.length>1){history.back();return false}" style="color:#e8e2d4">&larr; All games</a></p>
+<script src="lib/holiday.js"></script>

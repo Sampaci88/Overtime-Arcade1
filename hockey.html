@@ -936,6 +936,8 @@ function speak(s,prio,who){
     speechSynthesis.speak(u);lastSpeak=now}catch(e){}
 }
 function say(s,prio){if(prio==null)prio=1;if(G.comm&&G.comm.t<1.2&&(G.comm.prio||0)>prio)return;G.comm={s,t:0,prio,who:1};speak(s,prio,1)}
+/* holiday season: now and then the booth wishes everyone happy holidays after a big moment */
+{const _sy=say;let hl=0;say=function(s,prio){const r=_sy.apply(this,arguments);try{const now=Date.now();if(window.OTHOL&&OTHOL.on()&&(prio==null?1:prio)>=2&&now-hl>45000&&Math.random()<.3&&!(G&&G.demo)){hl=now;setTimeout(()=>{try{_sy(OTHOL.line(),1)}catch(e){}},2800)}}catch(e){}return r}}
 function color(s,delay){setTimeout(()=>{if(G.demo)return;G.comm={s,t:0,prio:1,who:2};speak(s,2,2)},delay||1900)}
 function drawComm(){
   const c=G.comm;if(!c||c.t>4.2)return;const a=c.t>3.6?(4.2-c.t)/.6:1,y=G.pens&&G.pens.length?62:44;
@@ -1162,7 +1164,7 @@ function drawSkater(p){
     else{rr(-2.6*u,-4.6*u,2.2*u,4.6*u,.6*u);ctx.fill();ctx.stroke();rr(.4*u,-4.6*u,2.2*u,4.6*u,.6*u);ctx.fill();ctx.stroke()}
     ctx.fillStyle=col.j;rr(-2.4*u,-9.6*u+dr,4.8*u,5.4*u,1.2*u);ctx.fill();ctx.strokeStyle=col.t;ctx.stroke();
     ctx.fillStyle='#f4f4f2';ctx.fillRect(-fx*(bl?5.2:3.6)*u-(bl&&fx<0?0:0),(bl?-9.4:-8.6)*u+dr,1.4*u,2.4*u);ctx.beginPath();ctx.arc(fx*(gl?3.8:3)*u,(gl?-11.4:-7.6)*u+dr,(gl?1.45:1.2)*u,0,Math.PI*2);ctx.fill();ctx.stroke();
-    ctx.fillStyle=col.helm;ctx.beginPath();ctx.arc(0,-10.7*u+dr,1.3*u,0,Math.PI*2);ctx.fill();ctx.fillStyle='rgba(30,30,30,.65)';ctx.fillRect(fx>0?.1*u:-1.2*u,-11.2*u+dr,1.1*u,1.3*u);
+    ctx.fillStyle=col.helm;ctx.beginPath();ctx.arc(0,-10.7*u+dr,1.3*u,0,Math.PI*2);ctx.fill();ctx.fillStyle='rgba(30,30,30,.65)';ctx.fillRect(fx>0?.1*u:-1.2*u,-11.2*u+dr,1.1*u,1.3*u);if(window.OTHOL)OTHOL.hat(ctx,0,-10.7*u+dr,1.3*u,fx);
   }else{
     const ph=p.anim||0,sw=Math.sin(ph)*Math.min(1,sp/14)*1.5*u,hip={x:0,y:-5.4*u};
     for(const s of [1,-1]){const fxp=s*sw,ky={x:fxp*.5+fx*.5*u,y:-2.8*u};
@@ -1176,7 +1178,7 @@ function drawSkater(p){
     if(u>1.6)txt(String(p.num),lean*.55,-7.9*u,2.3*u,col.num,800);
     // helmet and visor
     ctx.fillStyle=col.helm;ctx.beginPath();ctx.arc(lean*1.15,-11.1*u,1.1*u,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='rgba(20,20,25,.7)';ctx.fillRect(lean*1.15+(fx>0?.2*u:-1.1*u),-11.4*u,.9*u,.6*u);
+    ctx.fillStyle='rgba(20,20,25,.7)';ctx.fillRect(lean*1.15+(fx>0?.2*u:-1.1*u),-11.4*u,.9*u,.6*u);if(window.OTHOL)OTHOL.hat(ctx,lean*1.15,-11.1*u,1.1*u,fx);
   }
   ctx.restore();
   // stick, blade on the ice in front of him
@@ -3168,3 +3170,4 @@ requestAnimationFrame(loop);
 </script>
 
 <p style="text-align:center;margin:0;padding:18px 16px 28px;font:600 15px system-ui,sans-serif"><a href="./" onclick="if(history.length>1){history.back();return false}" style="color:#e8e2d4">&larr; All games</a></p>
+<script src="lib/holiday.js"></script>

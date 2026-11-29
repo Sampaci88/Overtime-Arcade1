@@ -486,7 +486,7 @@ let flagMesh=null,pinGroup=null,readMesh=null,puttLine=null,terrMesh=null,flowPt
 /* the golfer: Blake Yoakam by default, dressed from his locker */
 const GEAR={shirt:[['red','Cardinal red',0xc8202f,1],['navy','Navy',0x1f2f5a,2],['white','White',0xf0f0f0,3],['sky','Sky blue',0x5fb6e8,5],['black','Black',0x1d1d22,7],['green','Kelly green',0x2e9c55,'eagle'],['gold','Gold',0xe0a21a,'champ']],
   pants:[['char','Charcoal',0x2b2f3a,1],['khaki','Khaki',0xc9b48a,3],['navy','Navy',0x1f2a44,4],['white','White',0xeeeeee,6]],
-  cap:[['white','White cap',0xffffff,1],['red','Red cap',0xc8202f,2],['visor','Visor',0xffffff,4],['bucket','Bucket hat',0xd8cfb8,6],['goldcap','Gold cap',0xe0a21a,'ace']],
+  cap:[['white','White cap',0xffffff,1],['red','Red cap',0xc8202f,2],['visor','Visor',0xffffff,4],['bucket','Bucket hat',0xd8cfb8,6],['goldcap','Gold cap',0xe0a21a,'ace'],['santa','Santa hat',0xc8202f,1]],
   club:[['steel','Steel',0xb8c0c8,1],['black','Black',0x2a2d33,3],['gold','Gold',0xd9a520,10]]};
 function makeGolfer(){const g=new T3.Group(),L=c=>new T3.MeshLambertMaterial({color:c}),Ph=(c,s)=>new T3.MeshPhongMaterial({color:c,shininess:s||30,specular:0x444444});
   const mats={skin:L(0xe0b088),shirt:L(0xc8202f),pants:L(0x2b2f3a),shoe:Ph(0xf6f6f6,40),sole:L(0x333333),cap:L(0xffffff),hair:L(0x4a3324),belt:L(0x1e1e1e),glove:L(0xffffff),grip:L(0x151515),shaft:Ph(0xb8c0c8,90),head:Ph(0x2f343b,80),iron:Ph(0xd2d8de,120)};
@@ -510,6 +510,7 @@ function makeGolfer(){const g=new T3.Group(),L=c=>new T3.MeshLambertMaterial({co
   add(head,new T3.SphereGeometry(.022,8,6),mats.skin,0,-.022,.112);
   const capG=new T3.Group();head.add(capG);add(capG,new T3.SphereGeometry(.126,18,10,0,Math.PI*2,0,Math.PI/2),mats.cap,0,.03,0);add(capG,new T3.CylinderGeometry(.1,.1,.012,16),mats.cap,0,.036,.1).scale.z=.9;
   const visG=new T3.Group();head.add(visG);add(visG,new T3.TorusGeometry(.118,.018,6,20),mats.cap,0,.05,0,Math.PI/2);add(visG,new T3.CylinderGeometry(.1,.1,.012,16),mats.cap,0,.045,.1);
+  const santaG=new T3.Group();head.add(santaG);{const red=new T3.MeshLambertMaterial({color:0xc8202f}),wh=new T3.MeshLambertMaterial({color:0xf6f6f2});const cone=add(santaG,new T3.ConeGeometry(.125,.3,18),red,0,.17,-.03,-.45);add(santaG,new T3.TorusGeometry(.118,.028,8,22),wh,0,.04,0,Math.PI/2);add(santaG,new T3.SphereGeometry(.04,10,8),wh,0,.29,-.16)}santaG.visible=false;
   const bucG=new T3.Group();head.add(bucG);add(bucG,new T3.CylinderGeometry(.11,.126,.11,18),mats.cap,0,.08,0);add(bucG,new T3.CylinderGeometry(.2,.2,.012,20),mats.cap,0,.03,0);
   const pivot=new T3.Group();pivot.position.set(0,1.45,.2);g.add(pivot);const plane=new T3.Group();pivot.add(plane);const swing=new T3.Group();plane.add(swing);
   for(const s of[-1,1]){const arm=new T3.Group();arm.position.set(s*.16,0,0);arm.rotation.z=-s*.25;swing.add(arm);body.arms.push(arm);add(arm,new T3.CylinderGeometry(.06,.052,.3,12),mats.shirt,0,-.14,0);add(arm,new T3.CylinderGeometry(.045,.038,.34,12),mats.skin,0,-.45,0)}
@@ -519,13 +520,13 @@ function makeGolfer(){const g=new T3.Group(),L=c=>new T3.MeshLambertMaterial({co
   const wood=add(club,new T3.SphereGeometry(.06,16,12),mats.head,.03,-1.1,0);wood.scale.set(1.6,.66,1.05);
   const iron=add(club,new T3.BoxGeometry(.085,.055,.02),mats.iron,.03,-1.1,0),putter=add(club,new T3.BoxGeometry(.11,.03,.03),mats.iron,.045,-1.1,0);
   g.traverse(o=>{if(o.isMesh)o.castShadow=QUAL!=='low'});
-  g.userData={swing,plane,hips,torso,pivot,club,grip,shaft,wood,iron,putter,mats,capG,visG,bucG,head,body};return g}
+  g.userData={swing,plane,hips,torso,pivot,club,grip,shaft,wood,iron,putter,mats,capG,visG,bucG,santaG,head,body};return g}
 const PCOL=[0xc8202f,0x2f6fd6,0x2e9c55,0xe0a21a],PCSS=['#c8202f','#2f6fd6','#2e9c55','#e0a21a'];
 let golfer=makeGolfer();scene.add(golfer);lin(golfer);
 function gearVal(kind,id){const g=GEAR[kind].find(x=>x[0]===id)||GEAR[kind][0];return g[2]}
 function dress(p){const u=golfer.userData,m=u.mats,me=!p||p.k===0,G=PRO.gear,cap=me?G.cap:'white';
   m.shirt.color.set(me?gearVal('shirt',G.shirt):PCOL[p.k]).convertSRGBToLinear();m.pants.color.set(me?gearVal('pants',G.pants):0x2b2f3a).convertSRGBToLinear();m.cap.color.set(gearVal('cap',cap)).convertSRGBToLinear();m.shaft.color.set(me?gearVal('club',G.club):0xb8c0c8).convertSRGBToLinear();
-  u.capG.visible=cap!=='visor'&&cap!=='bucket';u.visG.visible=cap==='visor';u.bucG.visible=cap==='bucket'}
+  u.capG.visible=cap!=='visor'&&cap!=='bucket'&&cap!=='santa';u.visG.visible=cap==='visor';u.bucG.visible=cap==='bucket';if(u.santaG)u.santaG.visible=cap==='santa'}
 let golferBaseY=0;
 /* the swing: k runs from -1 (top of the backswing) through 0 (address and impact) to +1 (the finish).
    Arms swing on the plane, the wrists hinge on the way back and re-hinge after impact, the hips and shoulders turn, and the head stays down until the ball is gone. */
@@ -1917,7 +1918,7 @@ $('ovc').addEventListener('click',e=>{const b=e.target.closest('[data-a="simback
 
 
 /* ---------- updates: a small version tag, and a notice when the live site has a newer version ---------- */
-const BUILD='75-1795464409';
+const BUILD='76-1795994785';
 {const tag=document.createElement('span');tag.className='buildtag';tag.textContent='Version '+BUILD.split('-')[0];document.querySelector('.top a').after(tag);
   let shown=false;const check=()=>{if(shown||!navigator.onLine)return;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&m[1]!=='__BUILD__'){shown=true;const b=document.createElement('div');b.className='updbar';b.innerHTML=`<span>A new version of Pin High is ready.</span><button class="go" type="button">Update now</button>`;b.querySelector('button').onclick=()=>{location.reload()};document.body.append(b)}}).catch(()=>{})};
   setTimeout(check,4000);setInterval(check,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()})}
@@ -2271,9 +2272,45 @@ function realDress(H){if(!DT||QUAL==='low'||!H||!H.CL)return;const C=H.C,L=c=>ne
     posts.count=pc;fans.count=fc;heads.count=fc;for(const im of[posts,fans,heads]){im.instanceMatrix.needsUpdate=true;im.castShadow=true}if(fans.instanceColor)fans.instanceColor.needsUpdate=true;g.add(posts,fans,heads)}
   lin(g);world.add(g)}
 {const _bh=buildHole;buildHole=function(H){const r=_bh.apply(this,arguments);try{realDress(H)}catch(e){console.warn('dress',e)}return r}}
+/* ---------- the holidays: a lit Christmas tree and presents at every tee, a snowman by the green, lights on the trees near the green, a candy-cane flagstick ----------
+   on from November 20 to January 6 (the hub has the switch). The bulbs glow steadily: nothing blinks. */
+const holOn=()=>!!(window.OTHOL&&OTHOL.on());
+function holidayDress(H){if(!holOn()||!H||!H.G||(S&&S.mini))return;const g=new T3.Group(),lc=c=>new T3.Color(c).convertSRGBToLinear(),L=c=>new T3.MeshLambertMaterial({color:lc(c)}),B=c=>new T3.MeshBasicMaterial({color:lc(c)}),BUL=[0xff3b3b,0x3bd16f,0xffd23f,0x4aa8ff,0xffffff].map(B),r=rng(H.i*7+11),ok=(x,z)=>{const f=surfAt(x,z);return f!=='W'&&f!=='B'&&f!=='G'&&f!=='T'};
+  const mk=(geo,mat,x,y,z)=>{const m=new T3.Mesh(geo,mat);m.position.set(x,y,z);g.add(m);return m};
+  // the Christmas tree by the tee, with presents underneath
+  {let tx=-9,tz=12;if(!ok(tx,tz)){tx=9;tz=12}const ty=hAt(tx,tz),pine=L(0x1f5a32);
+    for(let k=0;k<4;k++){const c=mk(new T3.ConeGeometry(2.3-k*.5,2.2,14),pine,tx,ty+1.3+k*1.15,tz);c.castShadow=true}
+    mk(new T3.CylinderGeometry(.22,.26,.8,8),L(0x5a3a22),tx,ty+.4,tz);
+    const sg=new T3.SphereGeometry(.12,6,5);for(let k=0;k<46;k++){const t=k/46,h=.7+t*4.4,rad=(2.3-t*2)*.92,a=k*2.4;mk(sg,BUL[k%5],tx+Math.cos(a)*rad,ty+h,tz+Math.sin(a)*rad)}
+    const star=mk(new T3.OctahedronGeometry(.38,0),B(0xffd23f),tx,ty+5.95,tz);star.scale.set(1,1.3,.45);
+    const PC=[0xc8202f,0x2e9c55,0x1f4f9a,0xe0a21a,0xf2f2f2];for(let k=0;k<5;k++){const a=k*1.25+.4,d=1.7+(k%2)*.5,px=tx+Math.cos(a)*d,pz=tz+Math.sin(a)*d,sz=.45+r()*.35,py=hAt(px,pz);
+      const bx=mk(new T3.BoxGeometry(sz,sz*.8,sz),L(PC[k]),px,py+sz*.4,pz);bx.rotation.y=r()*3;bx.castShadow=true;
+      const rb=L(PC[(k+2)%5]);const r1=mk(new T3.BoxGeometry(sz*1.02,sz*.82,sz*.18),rb,px,py+sz*.4,pz);r1.rotation.y=bx.rotation.y;const r2=mk(new T3.BoxGeometry(sz*.18,sz*.82,sz*1.02),rb,px,py+sz*.4,pz);r2.rotation.y=bx.rotation.y}}
+  // a snowman beside the green
+  {const G=H.G,a0=Math.atan2(G.x,G.z)+Math.PI/2;let sx=null,sz=null;for(const a of[a0,a0+Math.PI,a0+Math.PI/2]){const d=Math.max(G.rx,G.rz)+7,x=G.x+Math.sin(a)*d,z=G.z+Math.cos(a)*d;if(ok(x,z)){sx=x;sz=z;break}}
+    if(sx!=null){const y=hAt(sx,sz),sn=L(0xf8f8fa),blk=L(0x1a1a1a);mk(new T3.SphereGeometry(.85,16,12),sn,sx,y+.75,sz).castShadow=true;mk(new T3.SphereGeometry(.62,16,12),sn,sx,y+1.95,sz).castShadow=true;mk(new T3.SphereGeometry(.42,16,12),sn,sx,y+2.85,sz).castShadow=true;
+      const face=Math.atan2(-sx,-sz),fx=Math.sin(face),fz=Math.cos(face),px=-fz,pz=fx;
+      for(const s of[-1,1])mk(new T3.SphereGeometry(.06,6,5),blk,sx+fx*.38+px*s*.14,y+2.95,sz+fz*.38+pz*s*.14);
+      const nose=mk(new T3.ConeGeometry(.07,.42,8),L(0xf08a2b),sx+fx*.55,y+2.85,sz+fz*.55);nose.rotation.set(Math.PI/2,0,0);nose.lookAt(sx+fx*2,y+2.85,sz+fz*2);nose.rotateX(Math.PI/2);
+      for(let k=0;k<3;k++)mk(new T3.SphereGeometry(.06,6,5),blk,sx+fx*.6,y+2.2-k*.25,sz+fz*.6);
+      const hat=mk(new T3.CylinderGeometry(.3,.3,.5,14),blk,sx,y+3.42,sz);mk(new T3.CylinderGeometry(.48,.48,.05,16),blk,sx,y+3.18,sz);mk(new T3.CylinderGeometry(.305,.305,.1,14),L(0xc8202f),sx,y+3.27,sz);
+      const sc=mk(new T3.TorusGeometry(.48,.1,8,18),L(0xc8202f),sx,y+2.45,sz);sc.rotation.x=Math.PI/2;
+      for(const s of[-1,1]){const arm=mk(new T3.CylinderGeometry(.035,.035,1.1,5),L(0x5a3a22),sx+px*s*.95,y+2.2,sz+pz*s*.95);arm.lookAt(sx,y+1.95,sz);arm.rotateX(Math.PI/2)}}}
+  // string lights spiralling round the trees nearest the green
+  {const G=H.G,near=(H.trees||[]).filter(t=>hyp(t.x-G.x,t.z-G.z)<70&&t.h>8).sort((a,b)=>hyp(a.x-G.x,a.z-G.z)-hyp(b.x-G.x,b.z-G.z)).slice(0,5),sg=new T3.SphereGeometry(.13,6,5);
+    const ims=BUL.map(m=>new T3.InstancedMesh(sg,m,near.length*60)),cnt=BUL.map(()=>0),M4=new T3.Matrix4();
+    for(const t of near){const y0=hAt(t.x,t.z),top=t.h*.92,base=Math.min(t.h*.3,4);for(let k=0;k<60;k++){const f=k/60,h=base+f*(top-base),rad=(t.r||3.5)*(1-f*.85)*1.02,a=k*1.9,c=k%5;M4.makeTranslation(t.x+Math.cos(a)*rad,y0+h,t.z+Math.sin(a)*rad);ims[c].setMatrixAt(cnt[c]++,M4)}}
+    ims.forEach((im,c)=>{im.count=cnt[c];im.instanceMatrix.needsUpdate=true;if(cnt[c])g.add(im)})}
+  world.add(g);
+  // candy-cane flagstick and a holiday green flag
+  try{const pole=pinGroup&&pinGroup.children[0];if(pole&&pole.geometry&&pole.geometry.type==='CylinderGeometry'){const tx=canvasTex(32,128,(x,w,h)=>{x.fillStyle='#f6f6f2';x.fillRect(0,0,w,h);x.fillStyle='#c8202f';for(let k=-2;k<10;k++){x.beginPath();x.moveTo(0,k*16);x.lineTo(w,k*16-12);x.lineTo(w,k*16-4);x.lineTo(0,k*16+8);x.fill()}});tx.wrapT=T3.RepeatWrapping;tx.repeat.set(1,4);pole.material=new T3.MeshPhongMaterial({map:tx,shininess:60})}}catch(e){}}
+{const _bh=buildHole;buildHole=function(H){const r=_bh.apply(this,arguments);try{holidayDress(H)}catch(e){console.warn('holiday',e)}return r}}
+{const _cb=caddieBanter;const HOLC=['Merry Christmas, boss. Let us give Santa something to write down.','I asked for a birdie for Christmas. Just saying.','Cold hands, warm putter. That is the holiday plan.','The snowman by the green has been watching you all day.','Play this one like the presents depend on it.','Ho ho hole it.'];
+  caddieBanter=function(){const r=_cb.apply(this,arguments);try{if(r&&holOn()&&Math.random()<.35)return`<p class="banter">🎄 <b>${CADDIE}</b>, your caddie: “${pickL(HOLC)}”</p>`}catch(e){}return r}}
 window.__golf={swingPose,customHole,playReel,cardPicture,get BSPEC(){return BSPEC},set BSPEC(v){BSPEC=v},P3POOL,get aceMode(){return aceMode},lieCond,EVENTS,endHoleT:()=>endHole(),get ST(){return ST},get CU(){return CU},set CU(v){CU=v},RIVALS,caddieTalk,rangeHole,applyWx,WX,say,crowd,get rainOn(){return rain.m.visible},readPutt,cam,golfer,ballMesh,scene,endRound,careerScreen,puttEff,puttScale,aimTarget,startReplay,get CAR(){return CAR},get shape(){return shape},set shape(v){shape=v},get S(){return S},get HOLE(){return HOLE},swingPress,keys,CLUBS,V0,hAt,surfAt,makeHole,buildHole,newRound,get club(){return club},set club(v){club=v},get aim(){return aim},set aim(v){aim=v},get meter(){return meter},fire,pinDist,stepBall};
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 lin(scene);menu();requestAnimationFrame(frame);
 })();
 </script>
+<script src="lib/holiday.js"></script>
 </body></html>

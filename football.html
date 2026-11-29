@@ -971,6 +971,8 @@ function speak(s,prio,who){
     speechSynthesis.speak(u);lastSpeak=now}catch(e){}
 }
 function say(s,prio){if(prio==null)prio=1;if(G.comm&&G.comm.t<1.2&&(G.comm.prio||0)>prio)return;G.comm={s,t:0,prio,who:1};speak(s,prio,1)}
+/* holiday season: now and then the booth wishes everyone happy holidays after a big moment */
+{const _sy=say;let hl=0;say=function(s,prio){const r=_sy.apply(this,arguments);try{const now=Date.now();if(window.OTHOL&&OTHOL.on()&&(prio==null?1:prio)>=2&&now-hl>45000&&Math.random()<.3&&!(G&&G.demo)){hl=now;setTimeout(()=>{try{_sy(OTHOL.line(),1)}catch(e){}},2800)}}catch(e){}return r}}
 function color(s,delay){setTimeout(()=>{if(G.demo)return;G.comm={s,t:0,prio:1,who:2};speak(s,2,2)},delay||1900)}
 function drawComm(){
   const c=G.comm;if(!c||c.t>4.2)return;const a=c.t>3.6?(4.2-c.t)/.6:1,y=42;
@@ -1166,7 +1168,7 @@ function drawGuy(p){
   g.fillStyle=L.helm;g.beginPath();g.arc(hx,hy,1.35*u,0,Math.PI*2);g.fill();
   g.strokeStyle=L.stripe;g.lineWidth=.32*u;g.beginPath();g.arc(hx,hy,1.05*u,Math.PI*1.1,Math.PI*1.9);g.stroke();
   g.strokeStyle='#b9bec5';g.lineWidth=.28*u;g.beginPath();g.moveTo(hx+fx*.7*u,hy-.2*u);g.lineTo(hx+fx*1.55*u,hy+.1*u);g.lineTo(hx+fx*1.35*u,hy+.9*u);g.moveTo(hx+fx*.8*u,hy+.55*u);g.lineTo(hx+fx*1.45*u,hy+.55*u);g.stroke();
-  g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.arc(hx-fx*.45*u,hy-.55*u,.38*u,0,Math.PI*2);g.fill();
+  g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.arc(hx-fx*.45*u,hy-.55*u,.38*u,0,Math.PI*2);g.fill();if(window.OTHOL)OTHOL.hat(g,hx,hy,1.35*u,fx);
   g.restore();
 }
 function drawBallScene(){
@@ -3332,3 +3334,4 @@ requestAnimationFrame(loop);
 </script>
 
 <p style="text-align:center;margin:0;padding:18px 16px 28px;font:600 15px system-ui,sans-serif"><a href="./" onclick="if(history.length>1){history.back();return false}" style="color:#e8e2d4">&larr; All games</a></p>
+<script src="lib/holiday.js"></script>

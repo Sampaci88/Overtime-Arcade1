@@ -369,6 +369,8 @@ function speak(s,prio,who){
     speechSynthesis.speak(u);lastSpeak=now}catch(e){}
 }
 function say(s,prio){if(prio==null)prio=1;if(G.comm&&G.comm.t<1.2&&(G.comm.prio||0)>prio)return;G.comm={s,t:0,prio,who:1};speak(s,prio,1)}
+/* holiday season: now and then the booth wishes everyone happy holidays after a big moment */
+{const _sy=say;let hl=0;say=function(s,prio){const r=_sy.apply(this,arguments);try{const now=Date.now();if(window.OTHOL&&OTHOL.on()&&(prio==null?1:prio)>=2&&now-hl>45000&&Math.random()<.3&&!(G&&G.demo)){hl=now;setTimeout(()=>{try{_sy(OTHOL.line(),1)}catch(e){}},2800)}}catch(e){}return r}}
 function color(s,delay){setTimeout(()=>{if(G.demo||G.auto)return;G.comm={s,t:0,prio:1,who:2};speak(s,2,2)},delay==null?1900:delay)}
 const PBP='PLAY-BY-PLAY · BILL BENDER',CLR='ANALYST · MARCUS DELL';
 const scoreLine=()=>`${club(0).abbr} ${G.score[0]}, ${club(1).abbr} ${G.score[1]}`;
@@ -1266,7 +1268,7 @@ function drawPlayer(p,refl){
   ctx.fillStyle=skin;ctx.beginPath();ctx.ellipse(hx,hy,.78*u,.92*u,0,0,Math.PI*2);ctx.fill();
   ctx.fillStyle=p.hair;ctx.beginPath();ctx.ellipse(hx-fx*.08*u,hy-.38*u,.8*u,.58*u,0,Math.PI,Math.PI*2);ctx.fill();
   ctx.fillStyle=dark;ctx.beginPath();ctx.arc(hx+fx*.62*u,hy+.05*u,.14*u,0,Math.PI*2);ctx.fill();
-  if(p.band){ctx.fillStyle=col.trim;ctx.fillRect(hx-.82*u,hy-.42*u,1.64*u,.26*u)}
+  if(p.band){ctx.fillStyle=col.trim;ctx.fillRect(hx-.82*u,hy-.42*u,1.64*u,.26*u)}if(window.OTHOL)OTHOL.hat(ctx,hx,hy+.08*u,.85*u,fx);
   ctx.restore();
 }
 function drawBall(){
@@ -3260,3 +3262,4 @@ requestAnimationFrame(loop);
 </script>
 
 <p style="text-align:center;margin:0;padding:18px 16px 28px;font:600 15px system-ui,sans-serif"><a href="./" onclick="if(history.length>1){history.back();return false}" style="color:#e8e2d4">&larr; All games</a></p>
+<script src="lib/holiday.js"></script>
