@@ -681,7 +681,7 @@ const sfx={hit(p){noise(.09,2600,1.2,.5*p+.2);tone(180,.08,.25,'triangle')},putt
   cup(){[0,90,170].forEach((d,k)=>setTimeout(()=>{tone(900-k*120,.06,.3,'square');noise(.05,4000,3,.15)},d))},splash(){noise(.7,600,.6,.45,'lowpass')},tree(){noise(.25,1800,.5,.3);tone(140,.1,.2,'triangle')},
   clap(n){if(!AC||!soundOn)return;for(let i=0;i<(n||20);i++)setTimeout(()=>noise(.05,1400+Math.random()*1200,1.5,.08+Math.random()*.06),Math.random()*1600)},sand(){noise(.3,900,.8,.35)}};
 /* ---------- game state ---------- */
-const DIFF={am:{n:'Amateur',snap:.06,meter:1.25,assist:1},pro:{n:'Pro',snap:.032,meter:1.05,assist:0},tour:{n:'Tour',snap:.018,meter:.9,assist:0}};
+const DIFF={am:{n:'Amateur',snap:.085,meter:1.25,assist:1},pro:{n:'Pro',snap:.048,meter:1.05,assist:0},tour:{n:'Tour',snap:.03,meter:.9,assist:0}};
 let cfg=Object.assign({course:'hills',holes:'18',diff:'am',names:['Blake Yoakam']},store.get('golf-cfg',{}));if(!COURSES[cfg.course])cfg.course='forest';if(!cfg.names||!cfg.names.length)cfg.names=['Blake Yoakam'];
 let S=null;// the round
 const cur=()=>S&&S.players[S.turn];
@@ -764,7 +764,7 @@ function swingPress(){if(S&&S.phase==='replay'){endReplay();return}if(!S||S.phas
   if(!meter){meter={st:1,m:0,dir:1,pw:null,spd:(putt?1:STYPES[stype][7]*tempoK().m)/(D.meter*(putt?1.2*(1+.07*SK('putt')):1))};sfx.whoosh();return}
   if(meter.st===1){meter.pw=clamp(meter.m,.02,1.1);if(putt){fire(Math.min(1,meter.pw),null);meter=null;return}meter.st=2;meter.dir=-1;return}
   if(meter.st===2){const acc=meter.m;fire(meter.pw,acc);meter=null}}
-function meterTick(dt){if(!meter)return;const D=DIFF[S.diff];if(meter.st===1){meter.m+=dt*meter.spd;if(club===PUTTER&&meter.m>=1){meter.m=1;fire(1,null);meter=null;return}if(meter.m>=1.1){meter.m=1.1;meter.pw=1.1;meter.st=2;meter.dir=-1}}else if(meter.st===2){meter.m-=dt*meter.spd*.85;if(meter.m<=-.16){fire(meter.pw,-.16);meter=null}}
+function meterTick(dt){if(!meter)return;const D=DIFF[S.diff];if(meter.st===1){meter.m+=dt*meter.spd;if(club===PUTTER&&meter.m>=1){meter.m=1;fire(1,null);meter=null;return}if(meter.m>=1.1){meter.m=1.1;meter.pw=1.1;meter.st=2;meter.dir=-1}}else if(meter.st===2){meter.m-=dt*meter.spd*.72;if(meter.m<=-.16){fire(meter.pw,-.16);meter=null}}
   const putt=club===PUTTER;if(meter){const pw=meter.pw||1,k=meter.st===1?meter.m:pw*(.93+.07*clamp(Math.max(0,meter.m)/pw,0,1));swingPose(-clamp(k,0,1.08),putt)}}
 let follow=0;
 /* Blake's driver: a big hitter carries it 300-400 yards. A softer swing costs less distance than with other clubs, and the top end is capped so it never runs past about 400 */
@@ -784,7 +784,7 @@ function chipK(){const b=cur().ball,key=[b.x.toFixed(2),b.z.toFixed(2),b.lie,clu
 const chipLive=()=>chipOn()&&chipK()<1.08;
 function pwCurve(pw){const d=isDrv();return(pw<=1?Math.pow(pw,d?.4:.62):1+(pw-1)*.45)*(d?DRVK:1)}
 function drvCap(v){return isDrv()?Math.min(v,V0[0]*1.55):v}
-function launchBall(pw,e){const chipF=!chipRaw&&chipLive();if(chipF){pw*=chipK();e*=.7}const p=cur(),b=p.ball,SH=SHAPES[shape],shid=SH[0],ST=STYPES[stype];
+function launchBall(pw,e){const chipF=!chipRaw&&chipLive();if(chipF){pw*=chipK();e*=.3}const p=cur(),b=p.ball,SH=SHAPES[shape],shid=SH[0],ST=STYPES[stype];
   const LC=lieCond(b,aim),[n,carry,ang,sf]=CLUBS[club],lf=lieF(b.lie,club),v0=drvCap(SH[2]*ST[2]*V0[club]*Math.pow(CM(),.77)*Math.sqrt(lf)*pwCurve(pw)*LC.v*BALLV()),bs=sf*(1-spin*.35*(1+.15*SK('spin')))*(b.lie==='R'?1:b.lie==='B'?.8+.2*SOLE():1)*SH[4]*ST[4]*CSPIN()*LC.s*BALLS();
   const bend={draw:.45,fade:-.45,bigdraw:.85,bigfade:-.85}[shid]||0,la=(ang*SH[3]*ST[3]+(b.lie==='B'?4:0)-spin*1.2+LC.la)*Math.PI/180,sp=bs*(bend>0?.9:bend<0?1.1:1);
   const mk=dir=>({x:b.x,y:b.y+.02,z:b.z,vx:Math.sin(dir)*Math.cos(la)*v0,vy:Math.sin(la)*v0,vz:Math.cos(dir)*Math.cos(la)*v0,v0,la,roll:false,sp,spk:bs*(.75+.25*Math.min(1,pw)),side:e*4.5+bend+LC.side,spinAdj:spin,shape:shid,stype:ST[0],aimDir:aim,carry:0,maxY:b.y,trees:0,lastDry:{x:b.x,z:b.z}});
@@ -793,7 +793,7 @@ function launchBall(pw,e){const chipF=!chipRaw&&chipLive();if(chipF){pw*=chipK()
   const R=mk(aim-off+e*.25);if(chipF)R.chip=1;return R}
 function fire(pw,acc){const p=cur(),b=p.ball,D=DIFF[S.diff],putt=club===PUTTER,snap=(D.snap+.006*SK('acc')+CSNAP())*(putt?1:STYPES[stype][5]);let e;
   if(putt&&acc==null){const PE={am:.026,pro:.028,tour:.036}[S.diff]*(1-.15*SK('putt'))*CPUTT()*(HOLE.C.pe||1);e=(Math.random()-.5)*2*PE}
-  else{e=-acc;if(Math.abs(e)<snap)e=0;else e=e-Math.sign(e)*snap;e*=1-.07*SK('acc');if(club>=9&&club<=12)e*=1-.1*SK('short');if(putt)e*=1-.1*SK('putt');if(pw>1)e*=1+(pw-1)*6}
+  else{e=-acc;if(Math.abs(e)<snap)e=0;else e=e-Math.sign(e)*snap;e*=1-.07*SK('acc');if(club>=9&&club<=12)e*=1-.1*SK('short');if(putt)e*=1-.1*SK('putt');else e*=.6;if(pw>1)e*=1+(pw-1)*6}
   S.rec=[];S.recT=0;p.strokes++;p.prev={x:b.x,z:b.z,lie:b.lie};p.lastLie=b.lie;S.shotStart={x:b.x,z:b.z,y:b.y};S.shotClub=club;swTop=Math.min(-.15,swK);follow=putt?.75:.7;
   if(putt){const v0=Math.sqrt(2*SURF.G.mu*GRAV*puttScale(b)*pw)*(b.lie==='X'?1.12:1),dir=aim+e;
     S.ball={x:b.x,y:b.y,z:b.z,vx:Math.sin(dir)*v0,vy:0,vz:Math.cos(dir)*v0,roll:true,sp:0,side:0,carry:0,maxY:b.y,trees:0};S.phase='roll';puttTock(pw);return}
@@ -846,9 +846,10 @@ function stepBall(dt){const B=S.ball,H=HOLE;if(!B)return;
   const nvx=B.vx+ax*dt,nvz=B.vz+az*dt;
   if(v>1e-4&&(nvx*B.vx+nvz*B.vz)<0&&hyp(gr.x,gr.z)*5/7<P.mu*1.05){B.vx=0;B.vz=0}else{B.vx=nvx;B.vz=nvz}
   B.x+=B.vx*dt;B.z+=B.vz*dt;B.y=hAt(B.x,B.z);
+  if(B.chip){const mx=H.pin.x-B.x,mz=H.pin.z-B.z,md=hyp(mx,mz),ms=hyp(B.vx,B.vz);if(md>1e-3&&md<.7&&ms<3.4&&ms>.01){const tw=Math.min(1,7*dt*(1-md/.7)),ux=mx/md*ms,uz=mz/md*ms;B.vx+=(ux-B.vx)*tw;B.vz+=(uz-B.vz)*tw}}
   // the cup
   const px=H.pin.x,pz=H.pin.z,dx=B.x-ox,dz=B.z-oz,L2=dx*dx+dz*dz,t=L2>0?clamp(((px-ox)*dx+(pz-oz)*dz)/L2,0,1):0,cd=hyp(ox+dx*t-px,oz+dz*t-pz),sp=hyp(B.vx,B.vz);
-  const cv=B.chip?1.75:1.6;if(cd<.064*(1-.55*Math.min(1,sp/cv)**2)){if(sp<cv){B.x=px;B.z=pz;return endBall('holed')}else if(cd<.06&&sp<3.4&&!B.lipped){B.lipped=1;const a=(Math.random()<.5?-1:1)*(.5+Math.random()*.5),c=Math.cos(a),sn=Math.sin(a);const vx=B.vx*c-B.vz*sn,vz=B.vx*sn+B.vz*c;B.vx=vx*.6;B.vz=vz*.6;note('','Lipped out!',1.2)}}
+  const cv=B.chip?2.3:1.6;if(cd<(B.chip?.075:.064)*(1-.55*Math.min(1,sp/cv)**2)){if(sp<cv){B.x=px;B.z=pz;return endBall('holed')}else if(cd<.06&&sp<3.4&&!B.lipped&&!B.chip){B.lipped=1;const a=(Math.random()<.5?-1:1)*(.5+Math.random()*.5),c=Math.cos(a),sn=Math.sin(a);const vx=B.vx*c-B.vz*sn,vz=B.vx*sn+B.vz*c;B.vx=vx*.6;B.vz=vz*.6;note('','Lipped out!',1.2)}}
   if(hyp(B.vx,B.vz)<.035&&hyp(gr.x,gr.z)*5/7<P.mu*1.3){endBall('rest')}}
 function endBall(why){const B=S.ball,p=cur();if(why==='rest'&&S.mode!=='ld'&&S.mode!=='ctp'&&B&&surfAt(B.x,B.z)==='G'&&hyp(B.x-HOLE.pin.x,B.z-HOLE.pin.z)<({am:.3,pro:.26,tour:.2}[S.diff]||.26)){p.strokes++;why='holed';B.x=HOLE.pin.x;B.z=HOLE.pin.z;S.tapIn=true;setTimeout(()=>note('','Tap-in (counts a stroke)',1.6),2700)}S.phase='rest';S.t=0;S.why=why;S.result=null;if(S.rec&&S.rec.length>4){S.rec.push([B.x,B.y,B.z,S.recT+.05]);S.lastRec={rec:S.rec,why,club:S.shotClub,start:S.shotStart}}
   if(why==='holed'){p.holed=true;p.ball={x:HOLE.pin.x,z:HOLE.pin.z,y:hAt(HOLE.pin.x,HOLE.pin.z),lie:'G'};sfx.cup();setTimeout(()=>sfx.clap(28),250)}
@@ -1405,7 +1406,7 @@ function lieCond(b,dir){const o={v:1,s:1,la:0,side:0,tags:[]};if(!b||b.lie==='T'
   const g=grad(b.x,b.z),along=g.x*Math.sin(dir)+g.z*Math.cos(dir),lat=g.x*Math.cos(dir)-g.z*Math.sin(dir);
   const dz=(v,d)=>Math.sign(v)*Math.max(0,Math.abs(v)-d),A=dz(along,.04),Lt=dz(lat,.05);
   if(A){o.la=clamp(A*32,-5,6);o.v=A>0?1-Math.min(A,.2)*.4:1+Math.min(-A,.2)*.12;if(Math.abs(A)>.04)o.tags.push(A>0?'Uphill lie':'Downhill lie')}
-  if(Lt){o.side=clamp(Lt*2.2,-.35,.35);if(Math.abs(Lt)>.04)o.tags.push(`Sidehill: it will curve ${o.side>0?'left':'right'}`)}
+  if(Lt){o.side=clamp(Lt*.7,-.1,.1);if(Math.abs(Lt)>.04)o.tags.push(`Sidehill: it will curve ${o.side>0?'left':'right'}`)}
   if(b.plug){o.v*=.62;o.s*=.3;o.la+=5;o.tags.push('Plugged in the sand')}
   if(b.thick){o.v*=.85;o.s*=.5;o.tags.push('Thick rough')}return o}
 function lieAdvice(b){const o=lieCond(b,aim),t=[];for(const g of o.tags){if(g==='Uphill lie')t.push('Uphill lie: it flies higher and shorter, take more club.');else if(g==='Downhill lie')t.push('Downhill lie: it comes out low and runs.');else if(g.startsWith('Sidehill'))t.push(`Sidehill lie: the ball will curve ${o.side>0?'left':'right'}, aim the other way.`);else if(g==='Plugged in the sand')t.push('Plugged! It will come out short with no spin.');else if(g==='Thick rough')t.push('Thick rough: less distance and no spin.')}return t}
@@ -1916,7 +1917,7 @@ $('ovc').addEventListener('click',e=>{const b=e.target.closest('[data-a="simback
 
 
 /* ---------- updates: a small version tag, and a notice when the live site has a newer version ---------- */
-const BUILD='74-1795457867';
+const BUILD='75-1795464409';
 {const tag=document.createElement('span');tag.className='buildtag';tag.textContent='Version '+BUILD.split('-')[0];document.querySelector('.top a').after(tag);
   let shown=false;const check=()=>{if(shown||!navigator.onLine)return;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&m[1]!=='__BUILD__'){shown=true;const b=document.createElement('div');b.className='updbar';b.innerHTML=`<span>A new version of Pin High is ready.</span><button class="go" type="button">Update now</button>`;b.querySelector('button').onclick=()=>{location.reload()};document.body.append(b)}}).catch(()=>{})};
   setTimeout(check,4000);setInterval(check,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()})}
