@@ -356,6 +356,9 @@ COURSES.bay={name:'Pacific Bluffs',blurb:'A clifftop course on the Pacific: seve
     {n:'The Hourglass',p:3,L:180,E:-2,wind:20,g:{rx:16,rz:8,rot:.5,sl:.006,sd:.012},pin:[.1,.55],f:[['og',0,5,90,45],['og',70,6,45,80],['gb',180,4,2.4,1.25],['gb',140,3,2],['gb',-150,3,2.2]]},
     {n:'Waves All the Way',p:5,L:540,cx:[8,22,30],E:-1,g:{rx:12,rz:14,sl:.014,sd:-.01},pin:[.3,-.3],f:[['oc',-40,620,1,4],['t',300,-14,5,17],['t',500,-26,6,18],['b',260,-2,3,10],['gb',140,3,2.4],['gb',-150,3,2.4]]}]};
 DESIGNS.forest=COURSES.forest.holes.map(h=>[h.dl?(h.dl[0]>0?'doglegL':'doglegR'):h.p===3?'twotier':'narrow',h.n]);
+COURSES.frost={name:'Frost Hollow',blurb:'A winter course after a big snowfall: the rough is buried under a white blanket, the pines are frosted and the creeks run cold. The fairways and greens are plowed clear, and you play an orange ball so you can find it in the snow. Par 72.',seed:6127,hills:4.6,elev:11,trees:1.1,water:.3,fwBunk:.45,wind:9,width:42,desert:false,snow:true,
+  sky:0xe4ebf1,skyTop:0x8aa6c4,glow:0xfff5e8,fog:0xe6ecf1,cut:0xbfcdbd,pine:.93,far:0xdce4eb,water:0x5f93b6,tree:[0x1f4430,0x264d36,0x2c573c],pals:[[0x1f4430,0x264d36,0x2c573c],[0x234a33,0x2b553a,0x335f41]],trunk:0x4e3a2a,rough:[0xf2f5f8,0xe7ecf1],fw:[0x6ea25a,0x669a53]};
+DESIGNS.frost=DESIGNS.hills.map(([tp],i)=>[tp,['First Flake','Sled Run','Icicle Ridge','Fireside','Frozen Creek','Big Spruce','Over the Ice','The Plow Line','Mitten Fork','Long Toboggan','Snow Globe','Short Thaw','Frozen Pond','Spruce Corner','The Ski Drop','Ice Fishing','Cape Frost','Hot Cocoa'][i]]);
 DESIGNS.bay=COURSES.bay.holes.map(h=>[h.f.some(x=>x[0]==='oc'||x[0]==='og')?(h.p===3?'carry':'cliffL'):h.dl?(h.dl[0]>0?'doglegL':'doglegR'):'straight',h.n]);
 const parFor=(cid,i)=>{const C=COURSES[cid];return C&&C.pars?C.pars[i%18]:PARS[i%18]};
 function specHole(cid,i){const C=COURSES[cid],SP=C.holes[i%18],r=rng(C.seed*101+i*7919),par=SP.p;
@@ -439,6 +442,7 @@ function vhash(i,j){let h=(i*374761393+j*668265263)|0;h=(h^(h>>>13))*1274126177|
 function vnoise(x,z){const i=Math.floor(x),j=Math.floor(z),fx=x-i,fz=z-j,u=fx*fx*(3-2*fx),v=fz*fz*(3-2*fz),a=vhash(i,j),b=vhash(i+1,j),c=vhash(i,j+1),d=vhash(i+1,j+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
 const RH={h:0,s:0,l:0};
 // grade a turf color toward real grass: a little less saturated, a touch darker, with soft patches of wear and a clear mowing pattern
+const SNOWC=new T3.Color(0xf2f6fa);
 function gradeTurf(c,s,x,z,inf){if(s==='B'&&QUAL!=='low'){c.setHex(0x5a7f36);s='R'}if(s==='W')return c;c.getHSL(RH);if(RH.h>.15&&RH.h<.45){RH.h+=(.255-RH.h)*.35;RH.s*=s==='G'?.78:s==='R'||s==='D'||s==='O'?.68:.76;RH.l*=s==='G'?.95:s==='R'||s==='D'||s==='O'?.78:s==='F'||s==='T'?.98:.88;if(s==='F'||s==='T')RH.h+=(.23-RH.h)*.2}
   const n=(vnoise(x/26,z/26)-.5)*(s==='G'?.03:.1)+(vnoise(x/7,z/7)-.5)*(s==='G'?.015:.05);RH.l*=1+n;
   if(s==='F'&&inf&&inf.n)RH.l*=(Math.floor(inf.n.s/11)&1)?1.08:.93;
@@ -553,7 +557,7 @@ const dotTex=canvasTex(32,32,x=>{const g=x.createRadialGradient(16,16,0,16,16,15
 const BLADES=QUAL==='ultra'?10000:QUAL==='high'?5500:QUAL==='med'?1800:0;let blades=null;
 if(BLADES){const g=new T3.BufferGeometry();g.setAttribute('position',new T3.BufferAttribute(new Float32Array([-.014,0,0,.014,0,0,0,1,0,-.014,0,0,0,1,0,.014,0,0]),3));g.computeVertexNormals();blades=new T3.InstancedMesh(g,new T3.MeshLambertMaterial(),BLADES);blades.instanceColor=new T3.InstancedBufferAttribute(new Float32Array(BLADES*3),3);blades.count=0;blades.frustumCulled=false;scene.add(blades)}
 function plantGrass(cx,cz){if(!blades||!HOLE)return;const R=QUAL==='ultra'?7.5:QUAL==='high'?6:4,r=rng(Math.floor(cx*31+cz*17+HOLE.i*7)),M=new T3.Matrix4(),q=new T3.Quaternion(),e=new T3.Euler(),s=new T3.Vector3(),p=new T3.Vector3(),c=new T3.Color(),C=HOLE.C;let n=0;
-  for(let i=0;i<BLADES*1.4&&n<BLADES;i++){const a=r()*6.283,d=Math.sqrt(r())*R,x=cx+Math.sin(a)*d,z=cz+Math.cos(a)*d,su=surfAt(x,z);if(su==='W'||su==='B'||su==='O'||su==='G')continue;
+  for(let i=0;i<BLADES*1.4&&n<BLADES;i++){const a=r()*6.283,d=Math.sqrt(r())*R,x=cx+Math.sin(a)*d,z=cz+Math.cos(a)*d,su=surfAt(x,z);if(su==='W'||su==='B'||su==='O'||su==='G'||(C.snow&&su!=='F'&&su!=='X'&&su!=='T'))continue;
     const h=su==='R'?.13+r()*.17:su==='D'?.08+r()*.12:su==='X'?.045+r()*.03:.03+r()*.035;e.set((r()-.5)*.6,r()*6.283,(r()-.5)*.6);q.setFromEuler(e);p.set(x,hAt(x,z)-.005,z);s.set(.8+r()*.8,h,1);M.compose(p,q,s);blades.setMatrixAt(n,M);
     c.set(su==='R'?C.rough[r()<.5?0:1]:su==='D'?0xb69a62:su==='X'?0x67bc52:C.fw[r()<.5?0:1]).offsetHSL((r()-.5)*.03,0,(r()-.25)*.1);if(REAL)gradeTurf(c,su==='R'?'R':'F',x,z,null);c.convertSRGBToLinear();blades.setColorAt(n,c);n++}
   blades.count=n;blades.instanceMatrix.needsUpdate=true;blades.instanceColor.needsUpdate=true}
@@ -571,7 +575,7 @@ function buildHole(H){prepHole(H);scene.remove(world);world.traverse(o=>{if(o.ge
   for(const m of clouds){const o=m.userData.o;m.position.set(Math.sin(o.a)*o.d,o.y,H.gEnd/2+Math.cos(o.a)*o.d)}
   let minX=0,maxX=0;for(const p of H.CL){minX=Math.min(minX,p.x);maxX=Math.max(maxX,p.x)}minX-=120;maxX+=120;const minZ=-70,maxZ=H.gEnd+80,st=QUAL==='ultra'?1.2:QUAL==='high'?1.6:QUAL==='med'?2.2:3;
   const nx=Math.ceil((maxX-minX)/st)+1,nz=Math.ceil((maxZ-minZ)/st)+1,pos=new Float32Array(nx*nz*3),col=new Float32Array(nx*nz*3),uv=new Float32Array(nx*nz*2),c=new T3.Color();
-  const rough=C.rough.map(K),cut=K(C.cut),fw=C.fw.map(K),grn=[K(0x80d466),K(0x74ca5c)],fringe=K(0x68bd52),sand=K(C.desert?0xebd59d:0xf0e2b6),lip=K(C.desert?0xcdb077:0xd2bf8c),tee=K(0x70c258),bed=K(0x2f5f58),ob=K(C.desert?0xb08a57:0x2f6a2c),des=K(0xd2ad72),path=K(0xc4bfb2);
+  const rough=C.rough.map(K),cut=K(C.cut),fw=C.fw.map(K),grn=[K(0x80d466),K(0x74ca5c)],fringe=K(0x68bd52),sand=K(C.desert?0xebd59d:0xf0e2b6),lip=K(C.desert?0xcdb077:0xd2bf8c),tee=K(0x70c258),bed=K(0x2f5f58),ob=K(C.desert?0xb08a57:C.snow?0xe9eef3:0x2f6a2c),des=K(0xd2ad72),path=K(0xc4bfb2);
   const pathSide=H.i%2?1:-1,pathOff=H.fwW/2+16,OC=H.W.filter(w=>w.ocean),rock=[K(0x8c8070),K(0x9d917e)];
   for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const x=minX+i*st,z=minZ+j*st,k=(j*nx+i)*3,inf=surfInfo(x,z),s=inf.s;pos[k]=x;pos[k+1]=hAt(x,z);pos[k+2]=z;uv[(j*nx+i)*2]=x/5;uv[(j*nx+i)*2+1]=z/5;
     if(s==='F')c.copy(fw[Math.floor(inf.n.s/11)&1]);else if(s==='G')c.copy(grn[(Math.floor((x+z)/3.2)+Math.floor((x-z)/3.2))&1]);else if(s==='X')c.copy(fringe);else if(s==='B')c.copy(inf.lip?lip:sand);else if(s==='T')c.copy(tee);else if(s==='W')c.copy(bed);else if(OC.length&&OC.some(w=>ndE(w,x,z)<1.07))c.copy(rock[(i+j)%3?0:1]);else if(s==='O')c.copy(ob);
@@ -582,9 +586,9 @@ function buildHole(H){prepHole(H);scene.remove(world);world.traverse(o=>{if(o.ge
   const g=new T3.BufferGeometry();g.setAttribute('position',new T3.BufferAttribute(pos,3));g.setAttribute('color',new T3.BufferAttribute(col,3));g.setAttribute('uv',new T3.BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
   const terr=new T3.Mesh(g,QUAL==='ultra'||QUAL==='high'?new T3.MeshStandardMaterial({vertexColors:true,map:grassTex,roughness:.93,metalness:0}):new T3.MeshLambertMaterial({vertexColors:true,map:grassTex}));terr.receiveShadow=QUAL!=='low';world.add(terr);terrMesh=terr;
   let lo=1e9;for(let k=1;k<pos.length;k+=3*37)lo=Math.min(lo,pos[k]);
-  const sk=new T3.Mesh(new T3.PlaneGeometry(9000,9000),C.ocean?new T3.MeshPhongMaterial({color:C.water,specular:0xffffff,shininess:120,envMap:cubeRT.texture,reflectivity:.5,combine:T3.MixOperation,normalMap:rippleTex,normalScale:new T3.Vector2(.3,.3)}):new T3.MeshLambertMaterial({color:C.desert?0xb9925c:0x3d7a35}));sk.rotation.x=-Math.PI/2;sk.position.set((minX+maxX)/2,C.ocean&&H.sea!=null?H.sea:lo-5,(minZ+maxZ)/2);if(C.ocean){sk.userData.water=1;sk.receiveShadow=QUAL!=='low'}world.add(sk);
+  const sk=new T3.Mesh(new T3.PlaneGeometry(9000,9000),C.ocean?new T3.MeshPhongMaterial({color:C.water,specular:0xffffff,shininess:120,envMap:cubeRT.texture,reflectivity:.5,combine:T3.MixOperation,normalMap:rippleTex,normalScale:new T3.Vector2(.3,.3)}):new T3.MeshLambertMaterial({color:C.desert?0xb9925c:C.snow?0xe8edf2:0x3d7a35}));sk.rotation.x=-Math.PI/2;sk.position.set((minX+maxX)/2,C.ocean&&H.sea!=null?H.sea:lo-5,(minZ+maxZ)/2);if(C.ocean){sk.userData.water=1;sk.receiveShadow=QUAL!=='low'}world.add(sk);
   // far hills (or mesas in the canyon) so the world has a horizon
-  {const rr=rng(H.i*31+7),cx=(minX+maxX)/2,cz=(minZ+maxZ)/2,mat=new T3.MeshLambertMaterial({color:C.desert?C.far:REAL?0x50695a:0x3f6b3c});
+  {const rr=rng(H.i*31+7),cx=(minX+maxX)/2,cz=(minZ+maxZ)/2,mat=new T3.MeshLambertMaterial({color:C.desert||C.snow?C.far:REAL?0x50695a:0x3f6b3c});
     for(let k=0;k<(C.desert?16:C.ocean?9:28);k++){const a=k/(C.desert?16:28)*6.283+rr()*.2,d=C.desert?1150+rr()*600:850+rr()*450,w=C.desert?140+rr()*260:220+rr()*300,h=C.desert?60+rr()*150:35+rr()*75;let m;
       if(C.desert){m=new T3.Mesh(new T3.CylinderGeometry(w*.72,w,h,7),mat);m.position.set(cx+Math.sin(a)*d,lo-6+h/2,cz+Math.cos(a)*d)}else{m=new T3.Mesh(new T3.SphereGeometry(1,14,8,0,Math.PI*2,0,Math.PI/2),mat);m.scale.set(w,h,w*.8);m.position.set(cx+Math.sin(a)*d,lo-8,cz+Math.cos(a)*d)}
       m.rotation.y=rr()*6;world.add(m)}}
@@ -602,13 +606,13 @@ function buildHole(H){prepHole(H);scene.remove(world);world.traverse(o=>{if(o.ge
   else if(n){const trunk=mk(new T3.CylinderGeometry(.16,.28,1,8),new T3.MeshLambertMaterial({color:H.birch?0xe8e4da:REAL?0x4a3828:C.trunk}),n),cone=mk(new T3.ConeGeometry(1,1,REAL?14:10),new T3.MeshLambertMaterial(),n*(REAL?5:3)),blob=mk(REAL?leafGeo():new T3.IcosahedronGeometry(1,1),REAL?new T3.MeshLambertMaterial({vertexColors:true}):new T3.MeshLambertMaterial({flatShading:true}),n*(REAL?6:3));
     H.trees.forEach(t=>{const y=hAt(t.x,t.z);t.y=y;const pine=t.k<C.pine,base=new T3.Color(t.c!=null?(tr(),t.c):PAL[Math.floor(tr()*PAL.length)]).offsetHSL((tr()-.5)*.03,0,(tr()-.5)*.08);if(REAL)gradeTree(base);
       put(trunk,t.x,y+t.h*(pine?.2:.24),t.z,1,t.h*(pine?.4:.48),1,null);
-      if(pine){(REAL?[[.2,.9,.3],[.34,.8,.28],[.48,.66,.26],[.61,.5,.24],[.73,.33,.24]]:[[.3,1,.42],[.5,.78,.36],[.68,.55,.32]]).forEach(([fy,fr,fh],ti)=>put(cone,t.x,y+t.h*(fy+fh/2),t.z,t.r*fr*(REAL?.85:1),t.h*fh,t.r*fr*(REAL?.85:1),REAL?base.clone().offsetHSL(0,0,ti*.012-.02).getHex():base.getHex(),tr()*6))}
+      if(pine){(REAL?[[.2,.9,.3],[.34,.8,.28],[.48,.66,.26],[.61,.5,.24],[.73,.33,.24]]:[[.3,1,.42],[.5,.78,.36],[.68,.55,.32]]).forEach(([fy,fr,fh],ti)=>put(cone,t.x,y+t.h*(fy+fh/2),t.z,t.r*fr*(REAL?.85:1),t.h*fh,t.r*fr*(REAL?.85:1),C.snow?base.clone().lerp(SNOWC,ti%2?.5+ti*.06:.22+ti*.05).getHex():REAL?base.clone().offsetHSL(0,0,ti*.012-.02).getHex():base.getHex(),tr()*6))}
       else{put(blob,t.x,y+t.h*.62,t.z,t.r*1.05,t.r*.92,t.r*1.05,base.getHex(),tr()*6);put(blob,t.x+t.r*.45,y+t.h*.5,t.z+t.r*.2,t.r*.72,t.r*.64,t.r*.72,base.clone().offsetHSL(0,0,.04).getHex(),tr()*6);put(blob,t.x-t.r*.38,y+t.h*.78,t.z-t.r*.22,t.r*.6,t.r*.55,t.r*.6,base.clone().offsetHSL(0,0,.07).getHex(),tr()*6);if(REAL){put(blob,t.x-t.r*.5,y+t.h*.56,t.z+t.r*.35,t.r*.7,t.r*.6,t.r*.7,base.clone().offsetHSL(0,0,.02).getHex(),tr()*6);put(blob,t.x+t.r*.2,y+t.h*.72,t.z-t.r*.48,t.r*.66,t.r*.58,t.r*.66,base.clone().offsetHSL(0,0,.05).getHex(),tr()*6);put(blob,t.x+t.r*.1,y+t.h*.86,t.z+t.r*.12,t.r*.55,t.r*.5,t.r*.55,base.clone().offsetHSL(0,0,.09).getHex(),tr()*6)}}})}
   if(REAL&&QUAL!=='low'&&!C.desert&&(C.trees||0)>.3){const br=rng(H.i*131+17),spots=[],step=QUAL==='med'?12:8,dens=Math.min(1.2,C.trees||1);
     for(let d=-40;d<H.gEnd+70;d+=step)for(const sd of[-1,1])for(let row=0;row<2;row++){if(br()>.82*dens)continue;const q=ptAt(H.CL,H.acc,clamp(d,0,H.gEnd)),off=H.fwW/2+62+row*26+br()*22,x=q.x+q.nx*off*sd+(d<0?0:0),z=q.z+q.nz*off*sd+(d<0?d:d>H.gEnd?d-H.gEnd:0);const sf=surfAt(x,z);if(sf==='W'||H.W.some(w=>w.ocean&&ndE(w,x,z)<1.25))continue;spots.push([x,z])}
     if(spots.length){const PAL2=(C.pals&&C.pals[H.pal])||C.tree,bt=mk(new T3.CylinderGeometry(.18,.3,1,6),new T3.MeshLambertMaterial({color:0x463424}),spots.length),bb=mk(leafGeo(),new T3.MeshLambertMaterial({vertexColors:true}),spots.length*3),bc=mk(new T3.ConeGeometry(1,1,10),new T3.MeshLambertMaterial(),spots.length*3);
       H._bg=[];for(const[x,z]of spots){const y=hAt(x,z),h=13+br()*12,r=4+br()*3;H._bg.push([x,z,r]);const pn=br()<(C.pine||.5),col=gradeTree(new T3.Color(PAL2[Math.floor(br()*PAL2.length)]).offsetHSL(0,0,(br()-.5)*.08));put(bt,x,y+h*.2,z,1.2,h*.42,1.2,null);
-        if(pn){for(const[fy,fr,fh]of[[.24,.85,.34],[.44,.66,.3],[.62,.42,.3]])put(bc,x,y+h*(fy+fh/2),z,r*fr,h*fh,r*fr,col.getHex(),br()*6)}else{put(bb,x,y+h*.6,z,r*1.1,r*.95,r*1.1,col.getHex(),br()*6);put(bb,x+r*.5,y+h*.48,z+r*.2,r*.8,r*.7,r*.8,col.clone().offsetHSL(0,0,.03).getHex(),br()*6);put(bb,x-r*.4,y+h*.74,z-r*.2,r*.7,r*.6,r*.7,col.clone().offsetHSL(0,0,.06).getHex(),br()*6)}}}}
+        if(pn){for(const[fy,fr,fh]of[[.24,.85,.34],[.44,.66,.3],[.62,.42,.3]])put(bc,x,y+h*(fy+fh/2),z,r*fr,h*fh,r*fr,C.snow?col.clone().lerp(SNOWC,fy>.5?.6:.35).getHex():col.getHex(),br()*6)}else{put(bb,x,y+h*.6,z,r*1.1,r*.95,r*1.1,col.getHex(),br()*6);put(bb,x+r*.5,y+h*.48,z+r*.2,r*.8,r*.7,r*.8,col.clone().offsetHSL(0,0,.03).getHex(),br()*6);put(bb,x-r*.4,y+h*.74,z-r*.2,r*.7,r*.6,r*.7,col.clone().offsetHSL(0,0,.06).getHex(),br()*6)}}}}
   for(const im of world.children)if(im.isInstancedMesh){im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true}
   // tee markers and the hole sign
   for(const s of[-1,1]){const m=new T3.Mesh(new T3.SphereGeometry(.12,12,10),new T3.MeshPhongMaterial({color:0xc8202f,shininess:60}));m.position.set(s*3.5,hAt(s*3.5,1.5)+.1,1.5);m.castShadow=QUAL!=='low';world.add(m)}
@@ -1266,7 +1270,7 @@ function SOLE(){return mine()?lvlFx('sole'):0}
 {const _lf=lieF;lieF=function(lie,cl){let p=_lf(lie,cl);if(p<1&&mine()){if(lie==='B')p=1-(1-p)*(1-lvlFx('sole'))*(1-lvlFx('hybrid')*.6);else if(lie==='D')p=1-(1-p)*(1-lvlFx('hybrid'))}return p}}
 // the look of my ball and its tracer
 function ballLook(){try{const me=mine(),b=me?ballIt():null,t=me?SHOPCAT.find(x=>x.slot==='trail'&&x.id===(CU.trail||'white')):null;
-  ballMesh.material.color.set(b&&b.col||0xffffff);trail.material.color.set(t&&t.col||0xffffff)}catch(e){}}
+  ballMesh.material.color.set(b&&b.col||(HOLE&&HOLE.C&&HOLE.C.snow?0xff6a1a:0xffffff));trail.material.color.set(t&&t.col||0xffffff)}catch(e){}}
 {const _tr=trailReset;trailReset=function(){const r=_tr.apply(this,arguments);ballLook();return r}}
 {const _ss=setupShot;setupShot=function(){const r=_ss.apply(this,arguments);ballLook();return r}}
 function coinsHave(){try{return(JSON.parse(localStorage.getItem('overtime-coins')||'null')||{c:0}).c||0}catch(e){return 0}}
@@ -1918,7 +1922,7 @@ $('ovc').addEventListener('click',e=>{const b=e.target.closest('[data-a="simback
 
 
 /* ---------- updates: a small version tag, and a notice when the live site has a newer version ---------- */
-const BUILD='76-1795994785';
+const BUILD='77-1796045658';
 {const tag=document.createElement('span');tag.className='buildtag';tag.textContent='Version '+BUILD.split('-')[0];document.querySelector('.top a').after(tag);
   let shown=false;const check=()=>{if(shown||!navigator.onLine)return;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&m[1]!=='__BUILD__'){shown=true;const b=document.createElement('div');b.className='updbar';b.innerHTML=`<span>A new version of Pin High is ready.</span><button class="go" type="button">Update now</button>`;b.querySelector('button').onclick=()=>{location.reload()};document.body.append(b)}}).catch(()=>{})};
   setTimeout(check,4000);setInterval(check,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()})}
@@ -2274,6 +2278,16 @@ function realDress(H){if(!DT||QUAL==='low'||!H||!H.CL)return;const C=H.C,L=c=>ne
 {const _bh=buildHole;buildHole=function(H){const r=_bh.apply(this,arguments);try{realDress(H)}catch(e){console.warn('dress',e)}return r}}
 /* ---------- the holidays: a lit Christmas tree and presents at every tee, a snowman by the green, lights on the trees near the green, a candy-cane flagstick ----------
    on from November 20 to January 6 (the hub has the switch). The bulbs glow steadily: nothing blinks. */
+/* ---------- Frost Hollow: soft snow falling around the camera (slow, no flashing) ---------- */
+let snowPts=null;
+function snowFx(on){if(on&&!snowPts){const N=QUAL==='low'?500:QUAL==='med'?1100:1800,g=new T3.BufferGeometry(),p=new Float32Array(N*3);for(let i=0;i<N;i++){p[i*3]=(Math.random()-.5)*90;p[i*3+1]=Math.random()*45;p[i*3+2]=(Math.random()-.5)*90}
+    g.setAttribute('position',new T3.BufferAttribute(p,3));const tx=canvasTex(32,32,(x,w)=>{const gr=x.createRadialGradient(w/2,w/2,0,w/2,w/2,w/2);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(0,0,w,w)});
+    snowPts=new T3.Points(g,new T3.PointsMaterial({size:.32,map:tx,transparent:true,depthWrite:false,opacity:.9}));snowPts.frustumCulled=false;scene.add(snowPts)}
+  else if(!on&&snowPts){scene.remove(snowPts);snowPts.geometry.dispose();snowPts=null}}
+function snowTick(dt){if(!snowPts)return;const a=snowPts.geometry.attributes.position,p=a.array,c=camera.position,t=performance.now()/1000;snowPts.position.set(Math.round(c.x/90)*0,0,0);
+  for(let i=0;i<p.length;i+=3){p[i+1]-=dt*(1.6+(i%7)*.12);p[i]+=Math.sin(t*.6+i)*dt*.35;let dx=p[i]-c.x,dz=p[i+2]-c.z;if(dx>45)p[i]-=90;else if(dx<-45)p[i]+=90;if(dz>45)p[i+2]-=90;else if(dz<-45)p[i+2]+=90;if(p[i+1]<c.y-25)p[i+1]+=45;else if(p[i+1]>c.y+20)p[i+1]-=45}a.needsUpdate=true}
+{const _bh=buildHole;buildHole=function(H){const r=_bh.apply(this,arguments);try{snowFx(!!(H&&H.C&&H.C.snow)&&!(S&&S.mini));ballLook()}catch(e){}return r}}
+{const _f=frame;frame=function(now){try{if(snowPts){const t=now/1000,dt=Math.min(.05,t-(frame._t||t));frame._t=t;snowTick(dt)}}catch(e){}return _f.apply(this,arguments)}}
 const holOn=()=>!!(window.OTHOL&&OTHOL.on());
 function holidayDress(H){if(!holOn()||!H||!H.G||(S&&S.mini))return;const g=new T3.Group(),lc=c=>new T3.Color(c).convertSRGBToLinear(),L=c=>new T3.MeshLambertMaterial({color:lc(c)}),B=c=>new T3.MeshBasicMaterial({color:lc(c)}),BUL=[0xff3b3b,0x3bd16f,0xffd23f,0x4aa8ff,0xffffff].map(B),r=rng(H.i*7+11),ok=(x,z)=>{const f=surfAt(x,z);return f!=='W'&&f!=='B'&&f!=='G'&&f!=='T'};
   const mk=(geo,mat,x,y,z)=>{const m=new T3.Mesh(geo,mat);m.position.set(x,y,z);g.add(m);return m};

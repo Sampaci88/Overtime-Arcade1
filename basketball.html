@@ -1194,6 +1194,7 @@ function drawHoopFront(i){
   poly(VCAM?arcPts(rx,MY,RIMR,Math.PI/2,Math.PI*1.5,16):arcPts(rx,MY,RIMR,0,Math.PI,16),RIMZ+shake);ctx.strokeStyle='#ff6f2c';ctx.lineWidth=Math.max(2,.2*S);ctx.stroke();
 }
 function kitOf(p){const c=club(p.team),home=p.team===0;return{j:home?c.c:'#f6f6f2',trim:home?c.t:c.c,num:home?c.t:c.c,shorts:home?c.c:'#f6f6f2',shoe:home?'#14161c':'#f2f2f2',sock:home?c.t:'#ffffff'}}
+{const _hj=kitOf;kitOf=function(p){const r=_hj.apply(this,arguments);try{if(p&&p.team===0&&window.OTHOL&&OTHOL.jersey()){const J=OTHOL.HJ;Object.assign(r,{j:J.j,trim:J.trim,num:J.num,shorts:J.j,sock:J.trim})}}catch(e){}return r}}
 function poseOf(p){
   if(p.shot){const k=p.shot.kind;return k==='jumper'||k==='ft'?(p.shot.launched?'follow':'shoot'):k==='dunk'?'dunk':'layup'}
   if(p.z>.3)return p.blockT>0||(ball.state==='air'&&ball.kind==='shot')?'block':'reb';

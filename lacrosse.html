@@ -1031,6 +1031,7 @@ function drawGoal(gx){
 }
 const SKIN=['#f1c9a5','#d9a47c','#a8714a','#7a4b2a','#e8b892'];
 function kit(p){const c=club(p.team),home=p.team===0;return{j:home?c.c:'#f4f4ef',t:home?c.t:c.c,shorts:home?c.c:'#e8e8e2',helm:home?c.c:'#f4f4ef',num:home?c.t:c.c,skin:SKIN[(p.num*7+p.team)%SKIN.length]}}
+{const _hj=kit;kit=function(p){const r=_hj.apply(this,arguments);try{if(p&&p.team===0&&window.OTHOL&&OTHOL.jersey()){const J=Object.assign({},OTHOL.HJ,{j:"#0d3520"});Object.assign(r,{j:J.j,t:J.trim,shorts:J.j,helm:J.trim,num:J.num})}}catch(e){}return r}}
 function drawPlayer(p){
   const b=proj(p.x,p.y,0),k=b.s,goalie=p.role==='G',u=2.25*k/12,col=kit(p),sp=hyp(p.vx,p.vy),down=p.stun>.4;
   if(!(k>.02)||!isFinite(b.x))return;

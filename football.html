@@ -1139,6 +1139,7 @@ function drawPosts(a){
 }
 const SKIN=['#f1c9a5','#d9a47c','#a8714a','#7a4b2a','#e8b892','#5c3a21'];
 function look(p){const c=club(p.team),home=p.team===0;return{helm:c.c,stripe:c.t,jersey:home?c.c:'#f4f4f0',num:home?c.t:c.c,pants:home?c.t:'#d2d2cc',sock:home?c.c:'#f4f4f0',skin:SKIN[(p.num*3+p.team)%SKIN.length]}}
+{const _hj=look;look=function(p){const r=_hj.apply(this,arguments);try{if(p&&p.team===0&&window.OTHOL&&OTHOL.jersey()){const J=Object.assign({},OTHOL.HJ,{j:"#0d3520"});Object.assign(r,{jersey:J.j,num:J.num,sock:J.trim,stripe:'#ffffff',helm:J.trim})}}catch(e){}return r}}
 function rrect(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
 function drawGuy(p){
   const b=PE(p,0),k=b.s;if(!(k>.4))return;const u=2.15*k/12,L=look(p),sf=VCAM?Math.cos(p.face):Math.sin(p.face),fx=(sf>.3?(p.fxs=1):sf<-.3?(p.fxs=-1):(p.fxs||1)),sp=hyp(p.vx,p.vy),down=p.down||p.stun>.35;
