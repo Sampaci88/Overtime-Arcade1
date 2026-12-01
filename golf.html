@@ -1672,6 +1672,20 @@ function tnSim(X){if(!X||X.T.po)return'';const T=X.T,ev=X.ev,h=myHcp(),base=(h==
   T.me.push(d);X.names.forEach((n,i)=>{if(tnPlays(T,i))T.cpu[i].push(cpuRound(X.sk(i),ev,T.day))});const day=T.day+1,a=tnAfterRound(X);
   if(a.done)return `Simulated round: ${tp(d)}. ${a.done.txt}${a.done.season?' '+a.done.season:''}`;if(a.po!=null)return `Simulated round: ${tp(d)}. Tied for the lead! Play the playoff.`;
   return `Simulated round ${day}: ${tp(d)}. You're ${ordinal(tnBoard(X,false).findIndex(r=>r.me)+1)} at ${tp(tnSum(T.me))}.`}
+/* close finishes: in every tournament the leaders stay within 1 stroke of you. During a round they drift toward you a hole at a time;
+   after each round the top of the board is set to within a shot. On Sunday it still depends on you: beat your own average and you win by 1, match it for a playoff, fall off and lose by 1. */
+function tnClose(X){const T=X.T,n=T.me.length;if(!n||T.po)return;const me=tnSum(T.me),L=i=>T.cpu[i].length-1,r01=()=>Math.random()<.5?0:1;
+  const live=X.names.map((_,i)=>i).filter(i=>tnPlays(T,i)&&T.cpu[i].length===n);if(!live.length)return;const tot=i=>tnSum(T.cpu[i]),bump=(i,d)=>{T.cpu[i][L(i)]+=d};
+  const srt=live.slice().sort((a,b)=>tot(a)-tot(b)),lead=srt[0];let target=tot(lead);
+  if(n>=4){const avg=tnSum(T.me.slice(0,n-1))/(n-1),diff=avg-T.me[n-1];if(Math.abs(target-me)>1)target=me+(diff>.5?1:diff<-.5?-1:0)}
+  else if(Math.abs(target-me)>1)target=me+[-1,0,1][Math.floor(Math.random()*3)];
+  bump(lead,target-tot(lead));const floor=Math.max(target,me+1);
+  for(const i of srt.slice(1))if(tot(i)<floor)bump(i,floor-tot(i)+r01())}
+{const _ar=tnAfterRound;tnAfterRound=function(X,d){try{tnClose(X)}catch(e){}return _ar.apply(this,arguments)}}
+{const _eh=endHole;endHole=function(){const r=_eh.apply(this,arguments);try{if(S&&S.field&&S.tday!=null&&S.tday<4){const X=tnX(),T=X&&X.T,i=S.hole,par=HOLE.par,me=S.players[0];if(T&&me.card[i]!=null){
+    const mt=tnSum(T.me)+me.total-parThru(me),ft=f=>tnSum(T.cpu[f.i])+f.total-parThru(f),re=f=>{f.total=Object.values(f.card).reduce((a,b)=>a+b,0)};
+    for(const f of S.field)if(ft(f)<mt-1&&Math.random()<.6&&f.card[i]<par+3){f.card[i]++;re(f)}
+    const best=S.field.reduce((a,f)=>!a||ft(f)<ft(a)?f:a,null);if(best&&ft(best)>mt+1&&Math.random()<.7&&best.card[i]>par-2){best.card[i]--;re(best)}}}}catch(e){}return r}}
 {const _cf=careerFinish;careerFinish=function(me){if(S&&S.tday!=null)return tnRoundDone(me);spCheck('round',me);const r=_cf.apply(this,arguments);return r}}
 {const _lh=leaderHtml;leaderHtml=function(){const X=S&&tnX(),T=S&&(S.tnT||(X&&X.T));if(S&&S.tday!=null&&S.tday<4&&T){const XX=Object.assign({},X||{names:S.mode==='tour'?FIELD.map(f=>f[0]):CAR.cpu.map(c=>c.name),cutN:S.mode==='tour'?8:12,rv:S.mode==='career'&&CAR?CAR.rv:null}),fin=S.tnT&&(T.day>=4||T.cut&&!T.cut.me);XX.T=T;
     return`<h3>Leaderboard · ${esc(S.evName.split(' · ')[0])} · ${fin?'Final':`Round ${S.tday+1} (${TDAYS[S.tday]})`}</h3>`+tnRows(XX,tnBoard(XX,S.tnT?'done':true),S.tday<2&&!S.tnT)}
@@ -1959,7 +1973,7 @@ $('ovc').addEventListener('click',e=>{const b=e.target.closest('[data-a="simback
 
 
 /* ---------- updates: a small version tag, and a notice when the live site has a newer version ---------- */
-const BUILD='78-1796143075';
+const BUILD='79-1796143802';
 {const tag=document.createElement('span');tag.className='buildtag';tag.textContent='Version '+BUILD.split('-')[0];document.querySelector('.top a').after(tag);
   let shown=false;const check=()=>{if(shown||!navigator.onLine)return;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&m[1]!=='__BUILD__'){shown=true;const b=document.createElement('div');b.className='updbar';b.innerHTML=`<span>A new version of Pin High is ready.</span><button class="go" type="button">Update now</button>`;b.querySelector('button').onclick=()=>{location.reload()};document.body.append(b)}}).catch(()=>{})};
   setTimeout(check,4000);setInterval(check,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()})}
