@@ -1,7 +1,7 @@
 {
  "name": "Overtime Arcade",
  "short_name": "Overtime",
- "description": "Five CCL sports games vs the CPU. Made by Sam Pacifico.",
+ "description": "Five CCL sports games vs the CPU.",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
