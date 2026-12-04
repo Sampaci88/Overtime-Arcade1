@@ -380,13 +380,13 @@ COURSES.canyon={name:'Cardinal Canyon',blurb:'A hard championship course in a re
     {n:'Cholla',p:3,L:205,E:-6,mtn:{wl:16,wr:20,wo:18,td:10,tl:80},g:{rx:12,rz:13,sl:.016},pin:[-.35,.2],f:[['gb',110,3.5,2.6],['gb',-110,3.5,2.6],['gb',170,3,2.2]]},
     {n:'Switchback',p:4,L:330,dl:[1,200,42],E:8,mtn:{wl:38,wr:30,wo:14,step:[210,6]},g:{rx:10,rz:13,sl:.02},pin:[.4,-.3],f:[['bc',205,8,2.4,2.8],['bc',220,-6,2.4,2.8],['gb',150,3,2.2]]},
     {n:'Red Wall',p:4,L:455,cx:[6,12,4],E:1,mtn:{wl:14,wr:62,wo:8},g:{rx:12,rz:15,sl:.014},pin:[.3,.35],f:[['b',260,-2,3,10],['gb',-100,3.2,2.4]]},
-    {n:'Arroyo',p:5,L:530,cx:[-10,10,-4],E:4,mtn:{wl:28,wr:26,wo:16,rav:[310,30,8]},g:{rx:13,rz:14,sl:.012,sd:.01},pin:[-.4,.3],f:[['cr',310,30,8],['b',430,1.5,3,9],['gb',150,3.2,2.4],['gb',-140,3,2.2]]},
+    {n:'Arroyo',p:5,L:530,cx:[-10,10,-4],E:4,mtn:{wl:28,wr:26,wo:16,rav:[358,30,8]},g:{rx:13,rz:14,sl:.012,sd:.01},pin:[-.4,.3],f:[['cr',358,30,8],['b',430,1.5,3,9],['gb',150,3.2,2.4],['gb',-140,3,2.2]]},
     {n:'Hoodoo',p:4,L:390,cx:[0,-8,-14],E:-8,mtn:{wl:30,wr:30,wo:16,td:16,tl:110},g:{rx:12,rz:13,sl:.018},pin:[.3,-.3],f:[['bc',200,0,2.6,3],['bc',212,4,2.4,2.8],['gb',130,3,2.2],['gb',-130,3,2.2]]},
     {n:'The Drop',p:3,L:225,E:-4,mtn:{td:52,tl:170,wl:34,wr:34,wo:14},g:{rx:14,rz:13,sl:.012},pin:[.3,-.35],f:[['gw',150,2.1,12,9],['gb',-120,3.2,2.4],['gb',30,3,2.2]]},
     {n:'Lizard Tail',p:4,L:345,fw:.78,E:13,mtn:{wl:26,wr:36,wo:12},g:{rx:10,rz:13,t:.6,sl:.02},pin:[.5,.2],f:[['b',215,2,3,8],['gb',-120,3,2.2],['gb',120,3,2.2]]},
     {n:'Homecoming',p:5,L:545,dl:[-1,285,22],E:-3,mtn:{td:20,tl:110,wl:30,wr:24,wo:16},g:{rx:14,rz:14,sl:.014,sd:-.008},pin:[-.3,.3],f:[['b',280,-1.5,3,10],['gw',-110,2.05,14,10],['gb',140,3.2,2.4]]}]};
 /* a championship test: longer holes and smaller greens */
-for(const h of COURSES.canyon.holes){h.L=Math.round(h.L*(h.p===3?1.065:1.11));h.g.rx*=.9;h.g.rz*=.9;h.g.t=Math.min(h.g.t||0,.38);h.g.sl=clamp(h.g.sl||0,-.013,.013);h.g.sd=clamp(h.g.sd||0,-.009,.009)}
+for(const h of COURSES.canyon.holes){h.L=Math.round(h.L*(h.p===3?1:1));h.g.rx*=.9;h.g.rz*=.9;h.g.t=Math.min(h.g.t||0,.38);h.g.sl=clamp(h.g.sl||0,-.013,.013);h.g.sd=clamp(h.g.sd||0,-.009,.009)}
 DESIGNS.canyon=COURSES.canyon.holes.map(h=>[h.p===3?'carry':h.dl?(h.dl[0]>0?'doglegL':'doglegR'):'straight',h.n]);
 DESIGNS.bay=COURSES.bay.holes.map(h=>[h.f.some(x=>x[0]==='oc'||x[0]==='og')?(h.p===3?'carry':'cliffL'):h.dl?(h.dl[0]>0?'doglegL':'doglegR'):'straight',h.n]);
 const parFor=(cid,i)=>{const C=COURSES[cid];return C&&C.pars?C.pars[i%18]:PARS[i%18]};
@@ -816,7 +816,7 @@ function meterTick(dt){if(!meter)return;const D=DIFF[S.diff];if(meter.st===1){me
   const putt=club===PUTTER;if(meter){const pw=meter.pw||1,k=meter.st===1?meter.m:pw*(.93+.07*clamp(Math.max(0,meter.m)/pw,0,1));swingPose(-clamp(k,0,1.08),putt)}}
 let follow=0;
 /* Blake's driver: a big hitter carries it 300-400 yards. A softer swing costs less distance than with other clubs, and the top end is capped so it never runs past about 400 */
-let DRVK=1.32;const isDrv=()=>club===0&&mine(),CMD=k=>CM(k)*((k==null?club:k)===0&&mine()?DRVK:1);
+let DRVK=1.1;const isDrv=()=>club===0&&mine(),CMD=k=>CM(k)*((k==null?club:k)===0&&mine()?DRVK:1);
 /* chipping: inside 50 yards with a wedge (or a bump & run or flop) a full meter sends the ball to the pin: it lands short and releases like a tour chip.
    The meter is stretched to the shot, so a small miss on power is a small miss on the green, and the line is tighter too. Chips also drop a little more easily */
 let chipC={key:'',k:1},chipRaw=false;
@@ -830,7 +830,7 @@ function chipK(){const b=cur().ball,key=[b.x.toFixed(2),b.z.toFixed(2),b.lie,clu
   try{for(let i=0;i<14;i++){const m=(lo+hi)/2,R=chipRest(launchBall(m,0)),go=(R.x-b.x)*ux+(R.z-b.z)*uz;if(go<d)lo=m;else hi=m}}finally{chipRaw=false;aim=a0}
   chipC={key,k:(lo+hi)/2};return chipC.k}
 const chipLive=()=>chipOn()&&chipK()<1.08;
-function pwCurve(pw){const d=isDrv();return(pw<=1?Math.pow(pw,d?.4:.62):1+(pw-1)*.45)*(d?DRVK:1)}
+function pwCurve(pw){const d=isDrv();return(pw<=1?(d?1-.3*Math.pow(1-Math.max(0,pw),1.5):Math.pow(pw,.62)):1+(pw-1)*.45)*(d?DRVK:1)}
 function drvCap(v){return isDrv()?Math.min(v,V0[0]*1.55):v}
 function launchBall(pw,e){const chipF=!chipRaw&&chipLive();if(chipF){pw*=chipK()*(HOLE.C.hard?1+gauss()*.045:1);e*=HOLE.C.hard?.75:.3}const p=cur(),b=p.ball,SH=SHAPES[shape],shid=SH[0],ST=STYPES[stype];
   const LC=lieCond(b,aim),[n,carry,ang,sf]=CLUBS[club],lf=lieF(b.lie,club),v0=drvCap(SH[2]*ST[2]*V0[club]*Math.pow(CM(),.77)*Math.sqrt(lf)*pwCurve(pw)*LC.v*BALLV()),bs=sf*(1-spin*.35*(1+.15*SK('spin')))*(b.lie==='R'?1:b.lie==='B'?.8+.2*SOLE():1)*SH[4]*ST[4]*CSPIN()*LC.s*BALLS();
@@ -1979,7 +1979,7 @@ $('ovc').addEventListener('click',e=>{const b=e.target.closest('[data-a="simback
 
 
 /* ---------- updates: a small version tag, and a notice when the live site has a newer version ---------- */
-const BUILD='85-1796700000';
+const BUILD='86-1796800000';
 {const tag=document.createElement('span');tag.className='buildtag';tag.textContent='Version '+BUILD.split('-')[0];document.querySelector('.top a').after(tag);
   let shown=false;const check=()=>{if(shown||!navigator.onLine)return;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&m[1]!=='__BUILD__'){shown=true;const b=document.createElement('div');b.className='updbar';b.innerHTML=`<span>A new version of Pin High is ready.</span><button class="go" type="button">Update now</button>`;b.querySelector('button').onclick=()=>{location.reload()};document.body.append(b)}}).catch(()=>{})};
   setTimeout(check,4000);setInterval(check,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()})}
@@ -2380,7 +2380,7 @@ function holidayDress(H){if(!holOn()||!H||!H.G||(S&&S.mini))return;const g=new T
   caddieBanter=function(){const r=_cb.apply(this,arguments);try{if(r&&holOn()&&Math.random()<.35)return`<p class="banter">🎄 <b>${CADDIE}</b>, your caddie: “${pickL(HOLC)}”</p>`}catch(e){}return r}}
 /* ---------- Record Mode: a hard, fixed 9 holes on Cardinal Canyon (Tour difficulty, Sunday pins, fast greens, stronger wind),
    the same for everyone, ranked by Overtime Arcade username (lib/user.js) ---------- */
-const REC={course:'canyon',range:[0,9],wind:1.4,windMin:6,green:.8,fw:.7,slope:1.25,snap:.9,pe:1.1,putw:.003,tgap:8,trow2:.35,drv:.88,carryMax:335/1.0936,max:350/1.0936};
+const REC={course:'canyon',range:[0,9],wind:1.25,windMin:5,green:.8,fw:.7,slope:1.15,snap:.9,pe:1,putw:.003,tgap:8,trow2:.2,drv:.88,carryMax:335/1.0936,max:350/1.0936};
 const OU=()=>window.OTUSER||null;
 {const _nr=newRound;newRound=function(mode,opts){if(mode!=='rec')return _nr.apply(this,arguments);
   const nm=cfg.names,df=cfg.diff;cfg.names=[nm[0]||'Blake Yoakam'];cfg.diff='tour';
@@ -2395,9 +2395,13 @@ const OU=()=>window.OTUSER||null;
    H.trees=H.trees.map(t=>Object.assign(t,{r:Math.max(t.r,2.4),h:Math.max(t.h,10)})).concat(add)}
   const c=CAR;CAR=null;try{dayPin(H,3)}finally{CAR=c}H.wind={s:Math.max(REC.windMin,Math.round(((H.wind&&H.wind.s)||0)*REC.wind)),a:(H.wind&&H.wind.a)||0}}}catch(e){}return H}}
 /* Record Mode: shorter woods, and no shot goes past 350 yards (carry held to 335, the roll stops at 350) */
-{const _lb=launchBall;launchBall=function(pw,e){const R=_lb.apply(this,arguments);try{if(S&&S.mode==='rec'&&club!==PUTTER&&R&&R.vx!=null){const sc=f=>{R.vx*=f;R.vy*=f;R.vz*=f;R.v0*=f};
-  if(club<=2)sc(REC.drv);for(let k=0;k<6;k++){const L=predictLand(R),c=hyp(L.x-R.x,L.z-R.z);if(c<=REC.carryMax)break;sc(Math.pow(REC.carryMax/c,.8)*.995)}}}catch(err){}return R}}
-{const _sb=stepBall;stepBall=function(dt){const r=_sb.apply(this,arguments);try{const B=S&&S.ball;if(B&&S.mode==='rec'&&B.roll&&S.shotStart){const dx=B.x-S.shotStart.x,dz=B.z-S.shotStart.z,dd=hyp(dx,dz);
+/* Blake's drives: 300 to 350 yards everywhere but the Long Drive contest (carry held to 335, the roll stops at 350) */
+const BLAKE={carryMax:335/1.0936,max:350/1.0936};
+const capOn=()=>S&&club!==PUTTER&&(S.mode==='rec'||(S.mode!=='ld'&&mine()));
+{const _lb=launchBall;launchBall=function(pw,e){const R=_lb.apply(this,arguments);try{if(capOn()&&R&&R.vx!=null){const sc=f=>{R.vx*=f;R.vy*=f;R.vz*=f;R.v0*=f},rec=S.mode==='rec',cm=rec?REC.carryMax:BLAKE.carryMax;
+  if(rec&&club<=2&&club>0)sc(REC.drv);for(let k=0;k<6;k++){const L=predictLand(R),c=hyp(L.x-R.x,L.z-R.z);if(c<=cm)break;sc(Math.pow(cm/c,.8)*.995)}}}catch(err){}return R}}
+{const _sb=stepBall;stepBall=function(dt){const r=_sb.apply(this,arguments);try{const B=S&&S.ball;if(B&&B.roll&&S.shotStart&&S.shotClub!==PUTTER&&S.mode!=='rec'&&S.mode!=='ld'&&mine()){const dx=B.x-S.shotStart.x,dz=B.z-S.shotStart.z,dd=hyp(dx,dz);if(dd>BLAKE.max){B.x=S.shotStart.x+dx/dd*BLAKE.max;B.z=S.shotStart.z+dz/dd*BLAKE.max;B.vx=0;B.vz=0}}
+    if(B&&S.mode==='rec'&&B.roll&&S.shotStart){const dx=B.x-S.shotStart.x,dz=B.z-S.shotStart.z,dd=hyp(dx,dz);
     if(S.shotClub!==PUTTER&&dd>REC.max){B.x=S.shotStart.x+dx/dd*REC.max;B.z=S.shotStart.z+dz/dd*REC.max;B.vx=0;B.vz=0}
     else{const w=HOLE.wind,sp=hyp(B.vx,B.vz);if(w&&w.s&&sp>.05){const sf=surfAt(B.x,B.z);if(sf==='G'||sf==='X'){B.vx+=Math.sin(w.a)*w.s*REC.putw*dt;B.vz+=Math.cos(w.a)*w.s*REC.putw*dt}}}}}catch(err){}return r}}
 /* Record Mode putting: no target mark on the meter, no distance readout, no "plays like", no caddie read. You read it yourself, wind included. */
