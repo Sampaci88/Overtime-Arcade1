@@ -1979,7 +1979,7 @@ $('ovc').addEventListener('click',e=>{const b=e.target.closest('[data-a="simback
 
 
 /* ---------- updates: a small version tag, and a notice when the live site has a newer version ---------- */
-const BUILD='83-1796500000';
+const BUILD='84-1796600000';
 {const tag=document.createElement('span');tag.className='buildtag';tag.textContent='Version '+BUILD.split('-')[0];document.querySelector('.top a').after(tag);
   let shown=false;const check=()=>{if(shown||!navigator.onLine)return;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&m[1]!=='__BUILD__'){shown=true;const b=document.createElement('div');b.className='updbar';b.innerHTML=`<span>A new version of Pin High is ready.</span><button class="go" type="button">Update now</button>`;b.querySelector('button').onclick=()=>{location.reload()};document.body.append(b)}}).catch(()=>{})};
   setTimeout(check,4000);setInterval(check,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()})}
@@ -2380,7 +2380,7 @@ function holidayDress(H){if(!holOn()||!H||!H.G||(S&&S.mini))return;const g=new T
   caddieBanter=function(){const r=_cb.apply(this,arguments);try{if(r&&holOn()&&Math.random()<.35)return`<p class="banter">🎄 <b>${CADDIE}</b>, your caddie: “${pickL(HOLC)}”</p>`}catch(e){}return r}}
 /* ---------- Record Mode: a hard, fixed 9 holes on Cardinal Canyon (Tour difficulty, Sunday pins, fast greens, stronger wind),
    the same for everyone, ranked by Overtime Arcade username (lib/user.js) ---------- */
-const REC={course:'canyon',range:[0,9],wind:2,windMin:9,green:.8,fw:.6,slope:1.5,snap:.7,pe:1.35,putw:.004,drv:.88,carryMax:335/1.0936,max:350/1.0936};
+const REC={course:'canyon',range:[0,9],wind:1.4,windMin:6,green:.8,fw:.7,slope:1.25,snap:.9,pe:1.1,putw:.003,tgap:8,trow2:.35,drv:.88,carryMax:335/1.0936,max:350/1.0936};
 const OU=()=>window.OTUSER||null;
 {const _nr=newRound;newRound=function(mode,opts){if(mode!=='rec')return _nr.apply(this,arguments);
   const nm=cfg.names,df=cfg.diff;cfg.names=[nm[0]||'Blake Yoakam'];cfg.diff='tour';
@@ -2390,8 +2390,8 @@ const OU=()=>window.OTUSER||null;
   const G=H.G;G.rx*=REC.green;G.rz*=REC.green;G.sx=(G.sx||0)*REC.slope;G.sz=(G.sz||0)*REC.slope;const dw=H.fwW*(1-REC.fw)/2;H.fwW*=REC.fw;if(H.mtn){H.mtn=Object.assign({},H.mtn,{wo:(H.mtn.wo||16)+dw})}H._mg=null;
   /* a forest down both sides: real trees that block shots, close to the narrow fairway */
   H.C=Object.assign({},H.C,{desert:false,pine:.6,tree:[0x24502b,0x2f5f31,0x3b6d36],pals:null});
-  {const tr=rng(hashStr('rectrees'+H.i)),add=[];for(let s0=45;s0<H.gEnd-G.rz-14;s0+=6.5)for(const side of[-1,1]){if(tr()<.12)continue;const q=ptAt(H.CL,H.acc,s0+tr()*4),off=H.fwW/2+3+tr()*12,x=q.x+q.nx*off*side,z=q.z+q.nz*off*side;
-    if(hyp(x-G.x,z-G.z)<Math.max(G.rx,G.rz)+10||(H.W||[]).some(w=>ndE(w,x,z)<1.3)||(H.B||[]).some(b=>ndE(b,x,z)<1.4))continue;add.push({x,z,r:2.8+tr()*1.4,h:12+tr()*7,k:tr()});if(tr()<.55){const o2=off+6+tr()*8;add.push({x:q.x+q.nx*o2*side,z:q.z+q.nz*o2*side,r:3+tr()*1.4,h:13+tr()*7,k:tr()})}}
+  {const tr=rng(hashStr('rectrees'+H.i)),add=[];for(let s0=45;s0<H.gEnd-G.rz-14;s0+=REC.tgap)for(const side of[-1,1]){if(tr()<.12)continue;const q=ptAt(H.CL,H.acc,s0+tr()*4),off=H.fwW/2+3+tr()*12,x=q.x+q.nx*off*side,z=q.z+q.nz*off*side;
+    if(hyp(x-G.x,z-G.z)<Math.max(G.rx,G.rz)+10||(H.W||[]).some(w=>ndE(w,x,z)<1.3)||(H.B||[]).some(b=>ndE(b,x,z)<1.4))continue;add.push({x,z,r:2.8+tr()*1.4,h:12+tr()*7,k:tr()});if(tr()<REC.trow2){const o2=off+6+tr()*8;add.push({x:q.x+q.nx*o2*side,z:q.z+q.nz*o2*side,r:3+tr()*1.4,h:13+tr()*7,k:tr()})}}
    H.trees=H.trees.map(t=>Object.assign(t,{r:Math.max(t.r,2.4),h:Math.max(t.h,10)})).concat(add)}
   const c=CAR;CAR=null;try{dayPin(H,3)}finally{CAR=c}H.wind={s:Math.max(REC.windMin,Math.round(((H.wind&&H.wind.s)||0)*REC.wind)),a:(H.wind&&H.wind.a)||0}}}catch(e){}return H}}
 /* Record Mode: shorter woods, and no shot goes past 350 yards (carry held to 335, the roll stops at 350) */
@@ -2409,7 +2409,7 @@ const OU=()=>window.OTUSER||null;
 function recBest(){const O=OU(),u=O&&O.get();if(!u)return null;return O.local().find(r=>r.u.toLowerCase()===u.toLowerCase())||null}
 function recFill(el,me,n){const O=OU();if(!el||!O)return;O.rankings().then(v=>{if(!el.isConnected)return;el.innerHTML=v.rows.length?O.table(v.rows,me,n):'<p class="rk-empty">No scores yet. Be the first on the board!</p>';
   const lab=el.parentNode&&el.parentNode.querySelector('.rk-src');if(lab)lab.textContent=v.online?'Everyone’s best scores, live.':v.offline?'Offline right now: showing scores from this device.':'Scores from this device.'})}
-function recRules(){return`9 holes on Cardinal Canyon (par ${(COURSES[REC.course].pars||[]).slice(REC.range[0],REC.range[1]).reduce((a,b)=>a+b,0)||36}) at its hardest: a tiny sweet spot, drives that top out at 350 yards, very narrow fairways lined with trees, Sunday pins on small, sloped, rock-hard, lightning-fast greens, gusting wind (9 mph or more) that moves your putts, and no putting help: no line, no target, no read. No simulating. Even par is a great score. The holes, pins and wind are the same for everyone.`}
+function recRules(){return`9 holes on Cardinal Canyon (par ${(COURSES[REC.course].pars||[]).slice(REC.range[0],REC.range[1]).reduce((a,b)=>a+b,0)||36}) at its hardest: a tiny sweet spot, drives that top out at 350 yards, very narrow fairways lined with trees, Sunday pins on small, sloped, rock-hard, lightning-fast greens, gusting wind that moves your putts, and no putting help: no line, no target, no read. No simulating. A good round is a few over par; breaking par takes a great one. The holes, pins and wind are the same for everyone.`}
 function recSignIn(msg){const O=OU(),L=O?O.list():[];
   showCard(`<h2>🏆 Record Mode</h2><p>Pick a username for the rankings. It’s how everyone sees your score.</p>
   <div class="row"><input id="recU" maxlength="16" placeholder="Your username" aria-label="Username" autocomplete="off" style="font:700 18px var(--body);padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:#0b0f11;color:var(--fg);min-width:0;flex:1 1 180px"><button class="go" type="button" data-a="recsign">Sign in</button></div>
