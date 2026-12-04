@@ -61,7 +61,10 @@ h1{margin:0;font:900 clamp(34px,6vw,56px)/.9 var(--display);text-transform:upper
 .go:disabled{opacity:.5}
 .modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px}
 .mode{border:1px solid var(--line);background:#0b0f11;border-radius:10px;padding:10px;color:var(--fg);font:600 14px var(--body);cursor:pointer;display:grid;gap:2px;text-align:left}
-.mode b{font:800 20px var(--display);letter-spacing:.03em;color:var(--led)}.mode small{color:var(--muted)}.mode:hover{border-color:var(--led)}
+.mode b{font:800 20px var(--display);letter-spacing:.03em;color:var(--led)}
+.mode.recm{grid-column:1/-1;width:100%;margin:4px 0 10px;border:2px solid var(--led);background:linear-gradient(135deg,#1b1606,#0b0f11 60%)}.mode.recm b{font-size:24px}.recme{display:block;margin-top:4px;color:var(--fg);font-weight:800}
+.lnk{background:none;border:0;padding:0;color:var(--led);font:inherit;text-decoration:underline;cursor:pointer}
+.otrank{list-style:none;margin:0;padding:0;display:grid;gap:3px}.otrank li{display:grid;grid-template-columns:44px 1fr auto auto;gap:10px;align-items:center;padding:6px 10px;border-radius:8px;background:#0b0f11;border:1px solid var(--line)}.otrank li.me{border-color:var(--led);background:#1b1606}.otrank li.gap{margin-top:8px}.otrank .rk{font:900 18px var(--display);color:var(--led)}.otrank .nm{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.otrank .sc{font:900 20px var(--display)}.otrank .st{color:var(--muted);font-size:13px}.rk-empty{color:var(--muted)}.mode small{color:var(--muted)}.mode:hover{border-color:var(--led)}
 table.sc{border-collapse:collapse;margin:0 auto;font:600 13px var(--body);font-variant-numeric:tabular-nums}
 table.sc th,table.sc td{border:1px solid var(--line);padding:4px 6px;text-align:center;min-width:26px}
 table.sc th{color:var(--muted);font-weight:700}table.sc td.n{text-align:left;white-space:nowrap}
@@ -148,6 +151,7 @@ html.touch.playing .pbar{display:flex}
     <section><h2>Modes</h2><p>Stroke play for up to four golfers on one device, a tournament against a full field, a Daily 9 that's the same for everyone, a long drive contest, closest to the pin, 30 one-shot challenges with stars to earn, and Target Golf (glowing targets on a night range, great with friends). In the Pro Tour career, majors are four rounds from Thursday to Sunday with a cut, new pins every day, firmer weekend greens and sudden-death playoffs; sign sponsor deals, chase your rival and build a real handicap. Create your golfer in the locker, and press <kbd>K</kbd> (or Pause, then Photo mode) to frame and save a picture. Seven courses, from friendly parkland to a redwood forest, two ocean courses and two championship monsters: Azalea Pines and Iron Valley.</p></section>
   </div>
 </div>
+<script src="lib/user.js"></script>
 <script src="lib/three.min.js"></script>
 <script>
 (()=>{'use strict';
@@ -1975,7 +1979,7 @@ $('ovc').addEventListener('click',e=>{const b=e.target.closest('[data-a="simback
 
 
 /* ---------- updates: a small version tag, and a notice when the live site has a newer version ---------- */
-const BUILD='80-1796222290';
+const BUILD='81-1796348496';
 {const tag=document.createElement('span');tag.className='buildtag';tag.textContent='Version '+BUILD.split('-')[0];document.querySelector('.top a').after(tag);
   let shown=false;const check=()=>{if(shown||!navigator.onLine)return;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&m[1]!=='__BUILD__'){shown=true;const b=document.createElement('div');b.className='updbar';b.innerHTML=`<span>A new version of Pin High is ready.</span><button class="go" type="button">Update now</button>`;b.querySelector('button').onclick=()=>{location.reload()};document.body.append(b)}}).catch(()=>{})};
   setTimeout(check,4000);setInterval(check,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()})}
@@ -2374,6 +2378,49 @@ function holidayDress(H){if(!holOn()||!H||!H.G||(S&&S.mini))return;const g=new T
 {const _bh=buildHole;buildHole=function(H){const r=_bh.apply(this,arguments);try{holidayDress(H)}catch(e){console.warn('holiday',e)}return r}}
 {const _cb=caddieBanter;const HOLC=['Merry Christmas, boss. Let us give Santa something to write down.','I asked for a birdie for Christmas. Just saying.','Cold hands, warm putter. That is the holiday plan.','The snowman by the green has been watching you all day.','Play this one like the presents depend on it.','Ho ho hole it.'];
   caddieBanter=function(){const r=_cb.apply(this,arguments);try{if(r&&holOn()&&Math.random()<.35)return`<p class="banter">🎄 <b>${CADDIE}</b>, your caddie: “${pickL(HOLC)}”</p>`}catch(e){}return r}}
+/* ---------- Record Mode: a hard, fixed 9 holes on Cardinal Canyon (Tour difficulty, Sunday pins, fast greens, stronger wind),
+   the same for everyone, ranked by Overtime Arcade username (lib/user.js) ---------- */
+const REC={course:'canyon',range:[0,9],wind:1.3};
+const OU=()=>window.OTUSER||null;
+{const _nr=newRound;newRound=function(mode,opts){if(mode!=='rec')return _nr.apply(this,arguments);
+  const nm=cfg.names,df=cfg.diff;cfg.names=[nm[0]||'Blake Yoakam'];cfg.diff='tour';
+  try{_nr('rec',{course:REC.course,range:REC.range})}finally{cfg.names=nm;cfg.diff=df}}}
+{const _hf=holeFor;holeFor=function(){const H=_hf.apply(this,arguments);try{if(S&&S.mode==='rec'){H.name='Record Mode · '+COURSES[REC.course].name;
+  const c=CAR;CAR=null;try{dayPin(H,3)}finally{CAR=c}H.wind={s:Math.round(((H.wind&&H.wind.s)||0)*REC.wind),a:(H.wind&&H.wind.a)||0}}}catch(e){}return H}}
+{const _pw=pickWx;pickWx=function(){if(S&&S.mode==='rec')return'clear';return _pw.apply(this,arguments)}}
+{const _aw=applyWx;applyWx=function(H){const r=_aw.apply(this,arguments);try{if(S&&S.mode==='rec'){SURF.G.rest*=1.2;SURF.G.mu*=.9;SURF.G.slide=Math.min(.6,SURF.G.slide*1.12)}}catch(e){}return r}}
+function recBest(){const O=OU(),u=O&&O.get();if(!u)return null;return O.local().find(r=>r.u.toLowerCase()===u.toLowerCase())||null}
+function recFill(el,me,n){const O=OU();if(!el||!O)return;O.rankings().then(v=>{if(!el.isConnected)return;el.innerHTML=v.rows.length?O.table(v.rows,me,n):'<p class="rk-empty">No scores yet. Be the first on the board!</p>';
+  const lab=el.parentNode&&el.parentNode.querySelector('.rk-src');if(lab)lab.textContent=v.online?'Everyone’s best scores, live.':v.offline?'Offline right now: showing scores from this device.':'Scores from this device.'})}
+function recRules(){return`9 holes on Cardinal Canyon (par ${(COURSES[REC.course].pars||[]).slice(REC.range[0],REC.range[1]).reduce((a,b)=>a+b,0)||36}) at Tour difficulty: a tiny sweet spot, Sunday pins, firm fast greens and stronger wind. No simulating. The holes, pins and wind are the same for everyone.`}
+function recSignIn(msg){const O=OU(),L=O?O.list():[];
+  showCard(`<h2>🏆 Record Mode</h2><p>Pick a username for the rankings. It’s how everyone sees your score.</p>
+  <div class="row"><input id="recU" maxlength="16" placeholder="Your username" aria-label="Username" autocomplete="off" style="font:700 18px var(--body);padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:#0b0f11;color:var(--fg);min-width:0;flex:1 1 180px"><button class="go" type="button" data-a="recsign">Sign in</button></div>
+  <p class="rk-why" style="color:${msg?'#ff8a8a':'var(--muted)'}">${msg?esc(msg):'3 to 16 letters, numbers, _ or -. No password needed.'}</p>
+  ${L.length?`<h3>Used on this computer</h3><div class="row">${L.map(u=>`<button class="chip" type="button" data-recu="${esc(u)}">${esc(u)}</button>`).join('')}</div>`:''}
+  <div class="row"><button class="btn" type="button" data-a="menu">Back</button></div>`);setTimeout(()=>{const i=$('recU');if(i&&!TOUCH)i.focus()},40)}
+function recIntro(){const O=OU();if(!O){showCard('<h2>Record Mode</h2><p>Record Mode could not load. Reload the page and try again.</p><div class="row"><button class="go" type="button" data-a="menu">Menu</button></div>');return}
+  const u=O.get();if(!u){recSignIn();return}const b=recBest();
+  showCard(`<h2>🏆 Record Mode</h2><p>Signed in as <b style="color:var(--led)">${esc(u)}</b> · <button class="lnk" type="button" data-a="recswitch">Switch user</button></p><p>${recRules()}</p>
+  <p class="bigt">${b?`Your record: ${O.toPar(b.s)} (${b.t})`:'No record yet'}</p>
+  <div class="row"><button class="go" type="button" data-a="recplay">Start Record Mode</button><button class="btn" type="button" data-a="menu">Menu</button></div>
+  <h3>Rankings</h3><p class="rk-src" style="color:var(--muted);margin:0 0 6px">Loading…</p><div id="recBoard"></div>`);recFill($('recBoard'),u,25)}
+$('ovc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,O=OU();
+  if(b.dataset.recu){e.stopPropagation();if(O&&O.set(b.dataset.recu))recIntro();return}
+  if(a==='recgo'){e.stopPropagation();audio();recIntro();return}
+  if(a==='recswitch'){e.stopPropagation();audio();recSignIn();return}
+  if(a==='recsign'){e.stopPropagation();audio();const i=$('recU'),v=i?i.value:'';const w=O?O.why(v):'';if(w){recSignIn(w);const j=$('recU');if(j)j.value=v;return}O.set(v);recIntro();return}
+  if(a==='recplay'){e.stopPropagation();audio();if(!O||!O.get()){recSignIn();return}camInit=false;newRound('rec');return}},true);
+$('ovc').addEventListener('keydown',e=>{if(e.target&&e.target.id==='recU'&&e.key==='Enter'){e.preventDefault();e.stopPropagation();const b=$('ovc').querySelector('[data-a="recsign"]');if(b)b.click()}},true);
+{const _er=endRound;endRound=function(){const r=_er.apply(this,arguments);try{if(S&&S.mode==='rec'){const O=OU(),p=S.players[0],full=S.h1-S.h0,done=Object.keys(p.card).length===full,u=O&&O.get();
+    let h='';if(!done)h='<p>Record Mode only counts a full 9 holes.</p>';else if(!u)h='<p>Sign in with a username to put your score on the rankings.</p>';
+    else{const s=p.total-parThru(p),res=O.submit(s,p.total),bc=s<0?60:25;if(res&&res.newBest){addCoins(bc);sfx.clap(10)}
+      h=`<p class="bigt">${res&&res.newBest?'🏆 New record for '+esc(u)+'! +'+bc+' bonus coins':'Your record: '+O.toPar(res.best.s)+' ('+res.best.t+')'}</p><p id="recPlace" style="margin:0"></p><h3>Rankings</h3><p class="rk-src" style="color:var(--muted);margin:0 0 6px">Loading…</p><div id="recBoard"></div>`;
+      setTimeout(()=>{recFill($('recBoard'),u,10);O.rankings().then(v=>{const el=$('recPlace');if(!el)return;const i=v.rows.findIndex(x=>x.u.toLowerCase()===u.toLowerCase());if(i>=0)el.textContent=`You’re ranked ${O.rank(v.rows,v.rows[i])} of ${v.rows.length}.`})},0)}
+    const row=$('ovc').querySelector('.row:last-of-type');if(row)row.insertAdjacentHTML('beforebegin',h);const pa=$('ovc').querySelector('[data-a="again"]');if(pa)pa.textContent='Try again'}}catch(e){}return r}}
+{const _m=menu;menu=function(){const r=_m.apply(this,arguments);try{const md=$('ovc').querySelector('.modes'),O=OU(),top=$('ovc').querySelector('.lockbtn');if(md&&!$('ovc').querySelector('[data-a="recgo"]')){const u=O&&O.get(),b=recBest();
+    (top||md).insertAdjacentHTML(top?'beforebegin':'afterbegin',`<button class="mode recm" type="button" data-a="recgo"><b>🏆 Record Mode</b><small>The hard one: 9 holes of Cardinal Canyon at Tour difficulty, Sunday pins and stronger wind, the same for everyone. Post your best score on the rankings.${u?` <span class="recme">${esc(u)}: ${b?'best '+O.toPar(b.s):'no record yet'}<span class="recrk"></span></span>`:' Sign in with a username to play.'}</small></button>`);
+    if(u&&b)O.rankings().then(v=>{const el=$('ovc').querySelector('.recrk');const i=v.rows.findIndex(x=>x.u.toLowerCase()===u.toLowerCase());if(el&&i>=0)el.textContent=` · ranked ${O.rank(v.rows,v.rows[i])} of ${v.rows.length}`})}}catch(e){}return r}}
 window.__golf={swingPose,customHole,playReel,cardPicture,get BSPEC(){return BSPEC},set BSPEC(v){BSPEC=v},P3POOL,get aceMode(){return aceMode},lieCond,EVENTS,endHoleT:()=>endHole(),get ST(){return ST},get CU(){return CU},set CU(v){CU=v},RIVALS,caddieTalk,rangeHole,applyWx,WX,say,crowd,get rainOn(){return rain.m.visible},readPutt,cam,golfer,ballMesh,scene,endRound,careerScreen,puttEff,puttScale,aimTarget,startReplay,get CAR(){return CAR},get shape(){return shape},set shape(v){shape=v},get S(){return S},get HOLE(){return HOLE},swingPress,keys,CLUBS,V0,hAt,surfAt,makeHole,buildHole,newRound,get club(){return club},set club(v){club=v},get aim(){return aim},set aim(v){aim=v},get meter(){return meter},fire,pinDist,stepBall};
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 lin(scene);menu();requestAnimationFrame(frame);
