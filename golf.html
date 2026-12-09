@@ -386,7 +386,7 @@ COURSES.canyon={name:'Cardinal Canyon',blurb:'A hard championship course in a re
     {n:'Lizard Tail',p:4,L:345,fw:.78,E:13,mtn:{wl:26,wr:36,wo:12},g:{rx:10,rz:13,t:.6,sl:.02},pin:[.5,.2],f:[['b',215,2,3,8],['gb',-120,3,2.2],['gb',120,3,2.2]]},
     {n:'Homecoming',p:5,L:545,dl:[-1,285,22],E:-3,mtn:{td:20,tl:110,wl:30,wr:24,wo:16},g:{rx:14,rz:14,sl:.014,sd:-.008},pin:[-.3,.3],f:[['b',280,-1.5,3,10],['gw',-110,2.05,14,10],['gb',140,3.2,2.4]]}]};
 /* a championship test: longer holes and smaller greens */
-for(const h of COURSES.canyon.holes){h.L=Math.round(h.L*(h.p===3?1.065:1.11));h.g.rx*=.9;h.g.rz*=.9;h.g.t=Math.min(h.g.t||0,.38);h.g.sl=clamp(h.g.sl||0,-.013,.013);h.g.sd=clamp(h.g.sd||0,-.009,.009)}
+for(const h of COURSES.canyon.holes){h.L=Math.round(h.L*(h.p===3?1.065:1.12));h.g.rx*=.9;h.g.rz*=.9;h.g.t=Math.min(h.g.t||0,.38);h.g.sl=clamp(h.g.sl||0,-.013,.013);h.g.sd=clamp(h.g.sd||0,-.009,.009)}
 DESIGNS.canyon=COURSES.canyon.holes.map(h=>[h.p===3?'carry':h.dl?(h.dl[0]>0?'doglegL':'doglegR'):'straight',h.n]);
 DESIGNS.bay=COURSES.bay.holes.map(h=>[h.f.some(x=>x[0]==='oc'||x[0]==='og')?(h.p===3?'carry':'cliffL'):h.dl?(h.dl[0]>0?'doglegL':'doglegR'):'straight',h.n]);
 const parFor=(cid,i)=>{const C=COURSES[cid];return C&&C.pars?C.pars[i%18]:PARS[i%18]};
@@ -450,7 +450,7 @@ function mtnAt(H,x,z){let g=H._mg;if(!g){let x0=0,x1=0;for(const p of H.CL){x0=M
   const fx=clamp((x-g.x0)/g.st,0,g.nx-1.001),fz=clamp((z-g.z0)/g.st,0,g.nz-1.001),i=Math.floor(fx),j=Math.floor(fz),u=fx-i,v=fz-j,A=g.a,k=j*g.nx+i;
   return (A[k]*(1-u)+A[k+1]*u)*(1-v)+(A[k+g.nx]*(1-u)+A[k+g.nx+1]*u)*v}
 const ROCK=[0xa4532f,0xc0703f,0x8e4a2c,0xd08a55,0xb5623a,0x9a5a3c];
-function mtnRock(c,x,z,y){const e=1.5,sl=hyp(hBase(x+e,z)-hBase(x-e,z),hBase(x,z+e)-hBase(x,z-e))/(2*e);if(sl<.28)return;const t=ss(.28,.62,sl),b=Math.floor((y+vnoise(x/20,z/20)*4)/3.4),rc=new T3.Color(ROCK[((b%6)+6)%6]).offsetHSL(0,0,(vnoise(x/5,z/5)-.5)*.08);c.lerp(rc,t)}
+function mtnRock(c,x,z,y){const e=1.5,sl=hyp(hBase(x+e,z)-hBase(x-e,z),hBase(x,z+e)-hBase(x,z-e))/(2*e);if(sl<.28)return;const t=ss(.28,.62,sl),bv=(y+vnoise(x/20,z/20)*4)/3.4,b=Math.floor(bv),rc=new T3.Color(ROCK[((b%6)+6)%6]).lerp(new T3.Color(ROCK[(((b+1)%6)+6)%6]),ss(.5,1,bv-b)).offsetHSL(0,0,(vnoise(x/5,z/5)-.5)*.08);c.lerp(rc,t)}
 function hAt(x,z){const H=HOLE;let h=hBase(x,z);
   const G=H.G,dg=ndG(G,x,z);if(dg<1.7){let hp=H.gh+G.sx*(x-G.x)+G.sz*(z-G.z);if(G.tier){const u=((x-G.x)*Math.sin(G.rot)+(z-G.z)*Math.cos(G.rot))/G.rz;hp+=G.tier*ss(-.12,.12,u)}h=lerp(h,hp,ss(1.7,1.05,dg))}
   if(G.bowl&&dg<2.9)h+=2.6*ss(1.05,1.55,dg)*ss(2.9,1.95,dg);
@@ -620,11 +620,20 @@ function buildHole(H){prepHole(H);scene.remove(world);world.traverse(o=>{if(o.ge
   const nx=Math.ceil((maxX-minX)/st)+1,nz=Math.ceil((maxZ-minZ)/st)+1,pos=new Float32Array(nx*nz*3),col=new Float32Array(nx*nz*3),uv=new Float32Array(nx*nz*2),c=new T3.Color();
   const rough=C.rough.map(K),cut=K(C.cut),fw=C.fw.map(K),grn=[K(0x80d466),K(0x74ca5c)],fringe=K(0x68bd52),sand=K(C.desert?0xebd59d:0xf0e2b6),lip=K(C.desert?0xcdb077:0xd2bf8c),tee=K(0x70c258),bed=K(0x2f5f58),ob=K(C.desert?0xb08a57:C.snow?0xe9eef3:0x2f6a2c),des=K(C.des||0xd2ad72),path=K(0xc4bfb2);
   const pathSide=H.i%2?1:-1,pathOff=H.fwW/2+16,OC=H.W.filter(w=>w.ocean),rock=[K(0x8c8070),K(0x9d917e)];
-  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const x=minX+i*st,z=minZ+j*st,k=(j*nx+i)*3,inf=surfInfo(x,z),s=inf.s;pos[k]=x;pos[k+1]=hAt(x,z);pos[k+2]=z;uv[(j*nx+i)*2]=x/5;uv[(j*nx+i)*2+1]=z/5;
-    if(s==='F')c.copy(fw[Math.floor(inf.n.s/11)&1]);else if(s==='G')c.copy(grn[(Math.floor((x+z)/3.2)+Math.floor((x-z)/3.2))&1]);else if(s==='X')c.copy(fringe);else if(s==='B')c.copy(inf.lip?lip:sand);else if(s==='T')c.copy(tee);else if(s==='W')c.copy(bed);else if(OC.length&&OC.some(w=>ndE(w,x,z)<1.07))c.copy(rock[(i+j)%3?0:1]);else if(s==='O')c.copy(ob);
-    else{const n=inf.n;if(!(REAL&&QUAL!=='low')&&n&&Math.abs(n.lat-pathSide*pathOff)<1.4&&n.s>30&&n.s<H.gEnd-30)c.copy(path);else if(n&&inf.w&&n.d<inf.w+3.6)c.copy(cut);else if(s==='D')c.copy(des).lerp(rough[1],((i*7+j*13)%5)/14);else c.copy(rough[(i*3+j*5)%7<3?0:1])}
+  /* each ground point's color. Points on an edge between two surfaces (fairway, rough, green, sand, mowing stripes) are averaged from 9 nearby samples, so edges follow the real curves instead of stair steps */
+  const baseCol=(x,z,i,j,inf,s)=>{if(s==='F')c.copy(fw[Math.floor(inf.n.s/11)&1]);else if(s==='G')c.copy(grn[(Math.floor((x+z)/3.2)+Math.floor((x-z)/3.2))&1]);else if(s==='X')c.copy(fringe);else if(s==='B')c.copy(inf.lip?lip:sand);else if(s==='T')c.copy(tee);else if(s==='W')c.copy(bed);else if(OC.length&&OC.some(w=>ndE(w,x,z)<1.07))c.copy(rock[(i+j)%3?0:1]);else if(s==='O')c.copy(ob);
+    else{const n=inf.n;if(!(REAL&&QUAL!=='low')&&n&&Math.abs(n.lat-pathSide*pathOff)<1.4&&n.s>30&&n.s<H.gEnd-30)c.copy(path);else if(n&&inf.w&&n.d<inf.w+3.6)c.copy(cut);else if(s==='D')c.copy(des).lerp(rough[1],((i*7+j*13)%5)/14);else c.copy(rough[(i*3+j*5)%7<3?0:1])}};
+  const finCol=(x,z,inf,s,y)=>{if(REAL)gradeTurf(c,s,x,z,inf);if(H.mtn&&s!=='G'&&s!=='F'&&s!=='X'&&s!=='T'&&s!=='W'&&s!=='B')mtnRock(c,x,z,y)};
+  const keyOf=(inf,s,x,z)=>{const n=inf.n;let q=('WBGXTFROD'.indexOf(s)+1)*8;if(s==='F')q+=Math.floor(n.s/11)&1;else if(s==='G')q+=(Math.floor((x+z)/3.2)+Math.floor((x-z)/3.2))&1;else if(s==='B')q+=inf.lip?1:0;else if(n&&inf.w&&n.d<inf.w+3.6)q+=2;return q};
+  const key=new Int16Array(nx*nz);
+  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const x=minX+i*st,z=minZ+j*st,k=(j*nx+i)*3,inf=surfInfo(x,z),s=inf.s;pos[k]=x;pos[k+1]=hAt(x,z);pos[k+2]=z;uv[(j*nx+i)*2]=x/5;uv[(j*nx+i)*2+1]=z/5;key[j*nx+i]=keyOf(inf,s,x,z);
+    baseCol(x,z,i,j,inf,s);
     if(OC.length&&H.sea!=null){const bd=Math.min(i,nx-1-i,j,nz-1-j)*st;if(bd<16){pos[k+1]=lerp(H.sea-3,pos[k+1],ss(3,16,bd));c.copy(rock[(i+j)%3?0:1])}}
-    if(REAL)gradeTurf(c,s,x,z,inf);if(H.mtn&&s!=='G'&&s!=='F'&&s!=='X'&&s!=='T'&&s!=='W'&&s!=='B')mtnRock(c,x,z,pos[k+1]);col[k]=c.r;col[k+1]=c.g;col[k+2]=c.b}
+    finCol(x,z,inf,s,pos[k+1]);col[k]=c.r;col[k+1]=c.g;col[k+2]=c.b}
+  if(QUAL!=='low'){const o=st*.34;let r,gg,bb;for(let j=1;j<nz-1;j++)for(let i=1;i<nx-1;i++){const v=j*nx+i,kk=key[v];if(key[v-1]===kk&&key[v+1]===kk&&key[v-nx]===kk&&key[v+nx]===kk)continue;
+    if(OC.length&&H.sea!=null&&Math.min(i,nx-1-i,j,nz-1-j)*st<16)continue;const x0=minX+i*st,z0=minZ+j*st;r=gg=bb=0;
+    for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const x=x0+a*o,z=z0+b*o,inf=surfInfo(x,z),s=inf.s;baseCol(x,z,i,j,inf,s);finCol(x,z,inf,s,a||b?hAt(x,z):pos[v*3+1]);r+=c.r;gg+=c.g;bb+=c.b}
+    col[v*3]=r/9;col[v*3+1]=gg/9;col[v*3+2]=bb/9}}
   H._grid={minX,minZ,st,nx,nz,pos};const idx=[];for(let j=0;j<nz-1;j++)for(let i=0;i<nx-1;i++){const a=j*nx+i,b=a+1,d=a+nx,e=d+1;idx.push(a,d,b,b,d,e)}
   const g=new T3.BufferGeometry();g.setAttribute('position',new T3.BufferAttribute(pos,3));g.setAttribute('color',new T3.BufferAttribute(col,3));g.setAttribute('uv',new T3.BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
   const terr=new T3.Mesh(g,QUAL==='ultra'||QUAL==='high'?new T3.MeshStandardMaterial({vertexColors:true,map:grassTex,roughness:.93,metalness:0}):new T3.MeshLambertMaterial({vertexColors:true,map:grassTex}));terr.receiveShadow=QUAL!=='low';world.add(terr);terrMesh=terr;
@@ -816,7 +825,7 @@ function meterTick(dt){if(!meter)return;const D=DIFF[S.diff];if(meter.st===1){me
   const putt=club===PUTTER;if(meter){const pw=meter.pw||1,k=meter.st===1?meter.m:pw*(.93+.07*clamp(Math.max(0,meter.m)/pw,0,1));swingPose(-clamp(k,0,1.08),putt)}}
 let follow=0;
 /* Blake's driver: a big hitter carries it 300-400 yards. A softer swing costs less distance than with other clubs, and the top end is capped so it never runs past about 400 */
-let DRVK=1.32;const isDrv=()=>club===0&&mine(),CMD=k=>CM(k)*((k==null?club:k)===0&&mine()?DRVK:1);
+let DRVK=1.42;const isDrv=()=>club===0&&mine(),CMD=k=>CM(k)*((k==null?club:k)===0&&mine()?DRVK:1);
 /* chipping: inside 50 yards with a wedge (or a bump & run or flop) a full meter sends the ball to the pin: it lands short and releases like a tour chip.
    The meter is stretched to the shot, so a small miss on power is a small miss on the green, and the line is tighter too. Chips also drop a little more easily */
 let chipC={key:'',k:1},chipRaw=false;
@@ -1011,7 +1020,7 @@ function hud(){if(!S||!HOLE)return;const p=cur(),H=HOLE,b=p.ball;
   const d=pinDist(b),el=hAt(H.pin.x,H.pin.z)-b.y;const rd=S.read,brk=rd?Math.round(Math.abs(rd.off)*rd.d*3*10)/10:0,rdT=club===PUTTER&&rd&&S.diff!=='tour'&&brk>=.3?(S.diff==='am'?` · lined up for ${brk} ft of ${rd.off>0?'right-to-left':'left-to-right'} break`:` · aim ${brk} ft ${rd.off>0?'left':'right'} of the hole`):'';
   $('hPin').textContent=club===PUTTER?`To the hole: ${Math.round(d*3)} ft${Math.abs(puttEff(b)-d)>.25?` · plays like ${Math.round(puttEff(b)*3)} ft (${el>0?'uphill':'downhill'})`:''}${rdT}`:d<30?`To the pin: ${Math.round(d*3)} ft${Math.abs(el)>.15?` · ${el>0?'uphill':'downhill'}`:''}`:`To the pin: ${Math.round(d)} yds${Math.abs(el)>2?` (plays ${Math.round(d+el)})`:''}`;
   $('hLie').textContent=`Lie: ${SURF[b.lie]?SURF[b.lie].n:'—'}${(b.lie==='B'||b.lie==='D')&&lieF(b.lie,club)<.995?` (−${Math.round((1-lieF(b.lie,club))*100)}% power)`:''}`;
-  $('hClub').textContent=CLUBS[club][0]+(TOUCH&&club!==PUTTER&&stype?' · '+stName(stype):'');$('hCarry').textContent=club===PUTTER?`Full meter rolls ${Math.round(puttScale(b)*3)} ft`:chipLive()?`Chip · a full meter reaches the pin (${Math.round(pinDist(b))} yds)`:`Carry ${Math.round(CLUBS[club][1]*SHC[club][shape]*STC[club][stype]*lieF(b.lie,club)*CMD())} yds at full power`;
+  $('hClub').textContent=CLUBS[club][0]+(TOUCH&&club!==PUTTER&&stype?' · '+stName(stype):'');$('hCarry').textContent=club===PUTTER?`Full meter rolls ${Math.round(puttScale(b)*3)} ft`:chipLive()?`Chip · a full meter reaches the pin (${Math.round(pinDist(b))} yds)`:`Carry ${fullCarry(b)} yds at full power`;
   $('hSpin').textContent=club===PUTTER?'':`${stName(stype)}${shape?' · '+SHAPES[shape][1]:''} · ${spin<0?'backspin':spin>0?'topspin':'normal spin'}`;
   const sw=DIFF[S.diff].snap+.006*SK('acc');$('mSnap').style.left=`calc(12% - ${sw*80}%)`;$('mSnap').style.width=`${sw*160}%`;$('mSnap').style.display=club===PUTTER?'none':''}
 function meterDraw(){const m=meter,el=$('meter');if(!S||S.phase!=='aim'){el.style.opacity=.35}else el.style.opacity=1;const v=m?m.m:0;$('mMk').style.left=`calc(12% + ${v*80}%)`;$('mFill').style.width=m&&m.st===1?`${Math.max(0,v)*80}%`:'0';
@@ -1979,7 +1988,7 @@ $('ovc').addEventListener('click',e=>{const b=e.target.closest('[data-a="simback
 
 
 /* ---------- updates: a small version tag, and a notice when the live site has a newer version ---------- */
-const BUILD='87-1797200000';
+const BUILD='88-1797300000';
 {const tag=document.createElement('span');tag.className='buildtag';tag.textContent='Version '+BUILD.split('-')[0];document.querySelector('.top a').after(tag);
   let shown=false;const check=()=>{if(shown||!navigator.onLine)return;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&m[1]!=='__BUILD__'){shown=true;if(onNewBuild(m[1]))return;const b=document.createElement('div');b.className='updbar';b.innerHTML=`<span>A new version of Pin High is ready.</span><button class="go" type="button">Update now</button>`;b.querySelector('button').onclick=()=>{location.reload()};document.body.append(b)}}).catch(()=>{})};
   setTimeout(check,4000);setInterval(check,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()})}
@@ -2380,7 +2389,7 @@ function holidayDress(H){if(!holOn()||!H||!H.G||(S&&S.mini))return;const g=new T
   caddieBanter=function(){const r=_cb.apply(this,arguments);try{if(r&&holOn()&&Math.random()<.35)return`<p class="banter">🎄 <b>${CADDIE}</b>, your caddie: “${pickL(HOLC)}”</p>`}catch(e){}return r}}
 /* ---------- Record Mode: a hard, fixed 9 holes on Cardinal Canyon (Tour difficulty, Sunday pins, fast greens, stronger wind),
    the same for everyone, ranked by Overtime Arcade username (lib/user.js) ---------- */
-const REC={course:'canyon',range:[0,9],wind:1.4,windMin:6,green:.8,fw:.7,slope:1.25,snap:.8,pe:1.25,putw:.003,tgap:8,trow2:.35,drv:1,carryMax:385/1.0936,max:400/1.0936};
+const REC={course:'canyon',range:[0,9],wind:1.3,windMin:6,green:.8,fw:.78,slope:1.25,snap:.8,pe:1.25,putw:.003,tgap:8,trow2:.35,drv:1,carryMax:385,max:400};
 const OU=()=>window.OTUSER||null;
 {const _nr=newRound;newRound=function(mode,opts){if(mode!=='rec')return _nr.apply(this,arguments);
   const nm=cfg.names,df=cfg.diff;cfg.names=[nm[0]||'Blake Yoakam'];cfg.diff='tour';
@@ -2396,7 +2405,7 @@ const OU=()=>window.OTUSER||null;
   const c=CAR;CAR=null;try{dayPin(H,3)}finally{CAR=c}H.wind={s:Math.max(REC.windMin,Math.round(((H.wind&&H.wind.s)||0)*REC.wind)),a:(H.wind&&H.wind.a)||0}}}catch(e){}return H}}
 /* Record Mode: no shot goes past 400 yards, the same cap as everywhere else */
 /* Blake's drives: 350 to 400 yards everywhere but the Long Drive contest, Record Mode included (carry held to 385, the roll stops at 400) */
-const BLAKE={carryMax:385/1.0936,max:400/1.0936};
+const BLAKE={carryMax:385,max:400};
 const capOn=()=>S&&club!==PUTTER&&(S.mode==='rec'||(S.mode!=='ld'&&mine()));
 {const _lb=launchBall;launchBall=function(pw,e){const R=_lb.apply(this,arguments);try{if(capOn()&&R&&R.vx!=null){const sc=f=>{R.vx*=f;R.vy*=f;R.vz*=f;R.v0*=f},rec=S.mode==='rec',cm=rec?REC.carryMax:BLAKE.carryMax;
   if(rec&&club<=2)sc(REC.drv);for(let k=0;k<6;k++){const L=predictLand(R),c=hyp(L.x-R.x,L.z-R.z);if(c<=cm)break;sc(Math.pow(cm/c,.8)*.995)}}}catch(err){}return R}}
@@ -2455,6 +2464,14 @@ function onNewBuild(nb){try{
 setTimeout(()=>{let r=null;try{r=JSON.parse(sessionStorage.getItem(RES_K)||'null');sessionStorage.removeItem(RES_K)}catch(e){}
   if(!r||!r.auto||!r.S||Date.now()-r.t>15*60000||!RESUMABLE(r.S.mode))return;
   try{S=r.S;S.phase='intro';camInit=false;hideCard();startHole();setTimeout(()=>{try{note('',`Updated to Version ${BUILD.split('-')[0]}. Your round carries on.`)}catch(e){}},1500)}catch(e){S=null;menu()}},80);
+/* ---------- the club panel's carry is the real one (driver power, lie, shot type, caps), and the opening aim on a long hole lands on the fairway ---------- */
+let fcKey='',fcVal=0;
+function fullCarry(b){const k=[club,shape,stype,spin,b.lie,b.x.toFixed(1),b.z.toFixed(1),S&&S.mode,S&&S.turn].join('|');if(k===fcKey)return fcVal;fcKey=k;
+  try{const L=predictLand(launchBall(1,0),true);fcVal=Math.round(hyp(L.x-b.x,L.z-b.z))}catch(e){fcVal=Math.round(CLUBS[club][1]*CMD())}return fcVal}
+{const _ss=setupShot;setupShot=function(){const r=_ss.apply(this,arguments);try{const p=cur(),b=p.ball;if(club!==PUTTER&&HOLE&&HOLE.CL&&HOLE.par>0&&!chipLive()){
+    const d=pinDist(b),L0=predictLand(launchBall(1,0),true),carry=hyp(L0.x-b.x,L0.z-b.z);
+    if(d>carry+15){const n0=near(HOLE,b.x,b.z);let s=Math.min(HOLE.gEnd,n0.s+carry);for(let it=0;it<3;it++){const q=ptAt(HOLE.CL,HOLE.acc,s);aim=Math.atan2(q.x-b.x,q.z-b.z);const L=predictLand(launchBall(1,0),true),n1=near(HOLE,L.x,L.z);s=Math.min(HOLE.gEnd,s+(n0.s+carry-n1.s)*.8)}
+      poseGolfer(b,aim,club,p);fcKey=''}}}catch(e){}return r}}
 window.__golf={swingPose,customHole,playReel,cardPicture,get BSPEC(){return BSPEC},set BSPEC(v){BSPEC=v},P3POOL,get aceMode(){return aceMode},lieCond,EVENTS,endHoleT:()=>endHole(),get ST(){return ST},get CU(){return CU},set CU(v){CU=v},RIVALS,caddieTalk,rangeHole,applyWx,WX,say,crowd,get rainOn(){return rain.m.visible},readPutt,cam,golfer,ballMesh,scene,endRound,careerScreen,puttEff,puttScale,aimTarget,startReplay,get CAR(){return CAR},get shape(){return shape},set shape(v){shape=v},get S(){return S},get HOLE(){return HOLE},swingPress,keys,CLUBS,V0,hAt,surfAt,makeHole,buildHole,newRound,get club(){return club},set club(v){club=v},get aim(){return aim},set aim(v){aim=v},get meter(){return meter},fire,pinDist,stepBall};
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 lin(scene);menu();requestAnimationFrame(frame);
