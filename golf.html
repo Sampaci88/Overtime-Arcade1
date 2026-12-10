@@ -403,7 +403,7 @@ COURSES.gauntlet={name:'The Gauntlet',recOnly:1,blurb:'Record Mode only: nine ho
     {n:'The Needle',p:4,L:385,cx:[10,-12,-18],fw:.7,E:3,rt:.3,mtn:{wl:36,wr:36,wo:16},g:{rx:9,rz:11,sl:.013},pin:[.2,.4],f:[['w',140,6,5,130],['w',160,-6,5,110],['bc',270,0,2.4,2.8],['bc',290,5,2.4,2.8],['bc',300,-6,2.4,2.8],['gw',180,2.0,14,7],['gw',90,1.9,7,12],['gw',-90,1.9,7,12]]},
     {n:'Summit',p:4,L:495,dl:[-1,285,28],E:18,rt:1,mtn:{wl:30,wr:30,wo:18,step:[330,8]},g:{rx:12,rz:14,t:.45,sl:.013},pin:[.4,.3],f:[['w',150,-6,7,160],['w',170,6,7,140],['b',335,1.5,3,10],['gb',-120,3.2,2.4],['gb',120,3,2.2],['gb',180,3.4,2.4]]}]};
 /* longer everywhere, the par 5s most of all */
-const GLEN={3:1.08,4:1.12,5:1.24};for(const h of COURSES.gauntlet.holes)h.L=Math.round(h.L*GLEN[h.p]);
+const GLEN={3:1.08,4:1.12,5:1.09};for(const h of COURSES.gauntlet.holes)h.L=Math.round(h.L*GLEN[h.p]);
 DESIGNS.gauntlet=COURSES.gauntlet.holes.map(h=>[h.p===3?'carry':h.dl?(h.dl[0]>0?'doglegL':'doglegR'):'straight',h.n]);
 DESIGNS.bay=COURSES.bay.holes.map(h=>[h.f.some(x=>x[0]==='oc'||x[0]==='og')?(h.p===3?'carry':'cliffL'):h.dl?(h.dl[0]>0?'doglegL':'doglegR'):'straight',h.n]);
 const parFor=(cid,i)=>{const C=COURSES[cid];return C&&C.pars?C.pars[i%18]:PARS[i%18]};
@@ -2005,7 +2005,7 @@ $('ovc').addEventListener('click',e=>{const b=e.target.closest('[data-a="simback
 
 
 /* ---------- updates: a small version tag, and a notice when the live site has a newer version ---------- */
-const BUILD='90-1797500000';
+const BUILD='91-1797600000';
 {const tag=document.createElement('span');tag.className='buildtag';tag.textContent='Version '+BUILD.split('-')[0];document.querySelector('.top a').after(tag);
   let shown=false;const check=()=>{if(shown||!navigator.onLine)return;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&m[1]!=='__BUILD__'){shown=true;if(onNewBuild(m[1]))return;const b=document.createElement('div');b.className='updbar';b.innerHTML=`<span>A new version of Pin High is ready.</span><button class="go" type="button">Update now</button>`;b.querySelector('button').onclick=()=>{location.reload()};document.body.append(b)}}).catch(()=>{})};
   setTimeout(check,4000);setInterval(check,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()})}
@@ -2406,7 +2406,7 @@ function holidayDress(H){if(!holOn()||!H||!H.G||(S&&S.mini))return;const g=new T
   caddieBanter=function(){const r=_cb.apply(this,arguments);try{if(r&&holOn()&&Math.random()<.35)return`<p class="banter">🎄 <b>${CADDIE}</b>, your caddie: “${pickL(HOLC)}”</p>`}catch(e){}return r}}
 /* ---------- Record Mode: a hard, fixed 9 holes on The Gauntlet (Tour difficulty, Sunday pins, fast greens, stronger wind),
    the same for everyone, ranked by Overtime Arcade username (lib/user.js) ---------- */
-const REC={course:'gauntlet',grip:1.4,galeP:.2,gale:[26,40],range:[0,9],wind:1.3,windMin:6,green:.8,fw:.86,slope:1.25,snap:.8,pe:1.25,putw:.003,tgap:8,trow2:.35,drv:1,carryMax:385,max:400};
+const REC={course:'gauntlet',grip:1.4,galeP:.25,gale:[26,40],range:[0,9],wind:1.3,windMin:6,green:.72,fw:.86,slope:1.35,snap:.8,pe:1.45,putw:.003,tgap:8,trow2:.35,drv:1,carryMax:385,max:400};
 const OU=()=>window.OTUSER||null;
 {const _nr=newRound;newRound=function(mode,opts){if(mode!=='rec')return _nr.apply(this,arguments);
   const nm=cfg.names,df=cfg.diff;cfg.names=[nm[0]||'Blake Yoakam'];cfg.diff='tour';
@@ -2442,7 +2442,7 @@ const capOn=()=>S&&club!==PUTTER&&(S.mode==='rec'||(S.mode!=='ld'&&mine()));
 function recBest(){const O=OU(),u=O&&O.get();if(!u)return null;return O.local().find(r=>r.u.toLowerCase()===u.toLowerCase())||null}
 function recFill(el,me,n){const O=OU();if(!el||!O)return;O.rankings().then(v=>{if(!el.isConnected)return;el.innerHTML=v.rows.length?O.table(v.rows,me,n):'<p class="rk-empty">No scores yet. Be the first on the board!</p>';
   const lab=el.parentNode&&el.parentNode.querySelector('.rk-src');if(lab)lab.textContent=v.online?'Everyone’s best scores, live.':v.offline?'Offline right now: showing scores from this device.':'Scores from this device.'})}
-function recRules(){return`The Gauntlet, a 9-hole course you only play here, every hole different (par ${(COURSES[REC.course].pars||[]).slice(REC.range[0],REC.range[1]).reduce((a,b)=>a+b,0)||36}) at its hardest: a tiny sweet spot, drives that top out at 400 yards, very narrow fairways lined with trees, Sunday pins on small, sloped, rock-hard, lightning-fast greens, long par 3s, gusting wind that moves your putts (and any hole can bring a gale), no tap-ins, and no putting help: no line, no target, no read. No simulating. A good round is a few over par; breaking par takes a great one. The holes and pins are the same for everyone; the wind is not.`}
+function recRules(){return`The Gauntlet, a 9-hole course you only play here, every hole different (par ${(COURSES[REC.course].pars||[]).slice(REC.range[0],REC.range[1]).reduce((a,b)=>a+b,0)||36}) at its hardest: a tiny sweet spot, drives that top out at 400 yards, very narrow fairways lined with trees, Sunday pins on small, sloped, rock-hard, lightning-fast greens, long par 3s, gusting wind that moves your putts (and any hole can bring a gale), no tap-ins, and no putting help: no line, no target, no read. No simulating. A good round is around 12 over par, and even a near-perfect one is about 1 over. The holes and pins are the same for everyone; the wind is not.`}
 function recSignIn(msg){const O=OU(),L=O?O.list():[];
   showCard(`<h2>🏆 Record Mode</h2><p>Pick a username for the rankings. It’s how everyone sees your score.</p>
   <div class="row"><input id="recU" maxlength="16" placeholder="Your username" aria-label="Username" autocomplete="off" style="font:700 18px var(--body);padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:#0b0f11;color:var(--fg);min-width:0;flex:1 1 180px"><button class="go" type="button" data-a="recsign">Sign in</button></div>
