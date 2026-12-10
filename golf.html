@@ -402,6 +402,8 @@ COURSES.gauntlet={name:'The Gauntlet',recOnly:1,blurb:'Record Mode only: nine ho
     {n:'Avalanche',p:5,L:640,cx:[-14,18,-10],E:-24,rt:.8,mtn:{td:26,tl:150,wl:34,wr:30,wo:16,rav:[415,40,14]},g:{rx:12,rz:13,sl:.012,sd:-.01},pin:[-.35,-.3],f:[['w',150,-6,7,200],['w',170,6,7,180],['cr',415,32,12],['w',480,6,6,110],['w',470,-6,6,100],['gb',140,3.2,2.4],['gw',-110,2.1,10,8]]},
     {n:'The Needle',p:4,L:385,cx:[10,-12,-18],fw:.7,E:3,rt:.3,mtn:{wl:36,wr:36,wo:16},g:{rx:9,rz:11,sl:.013},pin:[.2,.4],f:[['w',140,6,5,130],['w',160,-6,5,110],['bc',270,0,2.4,2.8],['bc',290,5,2.4,2.8],['bc',300,-6,2.4,2.8],['gw',180,2.0,14,7],['gw',90,1.9,7,12],['gw',-90,1.9,7,12]]},
     {n:'Summit',p:4,L:495,dl:[-1,285,28],E:18,rt:1,mtn:{wl:30,wr:30,wo:18,step:[330,8]},g:{rx:12,rz:14,t:.45,sl:.013},pin:[.4,.3],f:[['w',150,-6,7,160],['w',170,6,7,140],['b',335,1.5,3,10],['gb',-120,3.2,2.4],['gb',120,3,2.2],['gb',180,3.4,2.4]]}]};
+/* longer everywhere, the par 5s most of all */
+const GLEN={3:1.08,4:1.12,5:1.24};for(const h of COURSES.gauntlet.holes)h.L=Math.round(h.L*GLEN[h.p]);
 DESIGNS.gauntlet=COURSES.gauntlet.holes.map(h=>[h.p===3?'carry':h.dl?(h.dl[0]>0?'doglegL':'doglegR'):'straight',h.n]);
 DESIGNS.bay=COURSES.bay.holes.map(h=>[h.f.some(x=>x[0]==='oc'||x[0]==='og')?(h.p===3?'carry':'cliffL'):h.dl?(h.dl[0]>0?'doglegL':'doglegR'):'straight',h.n]);
 const parFor=(cid,i)=>{const C=COURSES[cid];return C&&C.pars?C.pars[i%18]:PARS[i%18]};
@@ -2003,7 +2005,7 @@ $('ovc').addEventListener('click',e=>{const b=e.target.closest('[data-a="simback
 
 
 /* ---------- updates: a small version tag, and a notice when the live site has a newer version ---------- */
-const BUILD='89-1797400000';
+const BUILD='90-1797500000';
 {const tag=document.createElement('span');tag.className='buildtag';tag.textContent='Version '+BUILD.split('-')[0];document.querySelector('.top a').after(tag);
   let shown=false;const check=()=>{if(shown||!navigator.onLine)return;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&m[1]!=='__BUILD__'){shown=true;if(onNewBuild(m[1]))return;const b=document.createElement('div');b.className='updbar';b.innerHTML=`<span>A new version of Pin High is ready.</span><button class="go" type="button">Update now</button>`;b.querySelector('button').onclick=()=>{location.reload()};document.body.append(b)}}).catch(()=>{})};
   setTimeout(check,4000);setInterval(check,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()})}
