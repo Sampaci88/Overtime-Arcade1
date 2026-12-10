@@ -2007,7 +2007,7 @@ $('ovc').addEventListener('click',e=>{const b=e.target.closest('[data-a="simback
 
 
 /* ---------- updates: a small version tag, and a notice when the live site has a newer version ---------- */
-const BUILD='94-1797900000';
+const BUILD='95-1798000000';
 {const tag=document.createElement('span');tag.className='buildtag';tag.textContent='Version '+BUILD.split('-')[0];document.querySelector('.top a').after(tag);
   let shown=false;const check=()=>{if(shown||!navigator.onLine)return;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&m[1]!=='__BUILD__'){shown=true;if(onNewBuild(m[1]))return;const b=document.createElement('div');b.className='updbar';b.innerHTML=`<span>A new version of Pin High is ready.</span><button class="go" type="button">Update now</button>`;b.querySelector('button').onclick=()=>{location.reload()};document.body.append(b)}}).catch(()=>{})};
   setTimeout(check,4000);setInterval(check,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()})}
@@ -2410,9 +2410,10 @@ function holidayDress(H){if(!holOn()||!H||!H.G||(S&&S.mini))return;const g=new T
    the same for everyone, ranked by Overtime Arcade username (lib/user.js) ---------- */
 const REC={course:'gauntlet',grip:1.4,galeP:.12,gale:[16,22],range:[0,9],wind:.9,windMin:6,green:.72,fw:.86,slope:1.35,snap:.8,pe:1.45,putw:.003,tgap:8,trow2:.35,drv:1,carryMax:385,max:400};
 const OU=()=>window.OTUSER||null;
+const recDay=()=>(S&&S.recDay)||(OU()&&OU().today())||'day';
 {const _nr=newRound;newRound=function(mode,opts){if(mode!=='rec')return _nr.apply(this,arguments);
   const nm=cfg.names,df=cfg.diff;cfg.names=[nm[0]||'Blake Yoakam'];cfg.diff='tour';
-  try{_nr('rec',{course:REC.course,range:REC.range})}finally{cfg.names=nm;cfg.diff=df}}}
+  try{_nr('rec',{course:REC.course,range:REC.range})}finally{cfg.names=nm;cfg.diff=df}try{S.recDay=OU()&&OU().today();S.recWater=0}catch(e){}}}
 {const _hf=holeFor;holeFor=function(){const H=_hf.apply(this,arguments);try{if(S&&S.mode==='rec'){H.name='Record Mode · '+COURSES[REC.course].name;
   /* extreme: smaller greens, narrower fairways (the canyon walls stay where they were), Sunday pins, strong wind */
   const G=H.G;G.rx*=REC.green;G.rz*=REC.green;G.sx=(G.sx||0)*REC.slope;G.sz=(G.sz||0)*REC.slope;const dw=H.fwW*(1-REC.fw)/2;H.fwW*=REC.fw;if(H.mtn){H.mtn=Object.assign({},H.mtn,{wo:(H.mtn.wo||16)+dw})}H._mg=null;
@@ -2422,9 +2423,10 @@ const OU=()=>window.OTUSER||null;
     if(hyp(x-G.x,z-G.z)<Math.max(G.rx,G.rz)+10||(H.W||[]).some(w=>ndE(w,x,z)<1.3)||(H.B||[]).some(b=>ndE(b,x,z)<1.4))continue;add.push({x,z,r:2.8+tr()*1.4,h:12+tr()*7,k:tr()});if(tr()<REC.trow2*Math.min(1.5,RT)){const o2=off+6+tr()*8;add.push({x:q.x+q.nx*o2*side,z:q.z+q.nz*o2*side,r:3+tr()*1.4,h:13+tr()*7,k:tr()})}}
    H.trees=H.trees.map(t=>Object.assign(t,{r:Math.max(t.r,2.4),h:Math.max(t.h,10)})).concat(add)}
   if(H.cid==='gauntlet')H.trees=H.trees.filter(t=>t.big);
-  const c=CAR;CAR=null;try{dayPin(H,3)}finally{CAR=c}H.wind={s:Math.max(REC.windMin,Math.round(((H.wind&&H.wind.s)||0)*REC.wind)),a:(H.wind&&H.wind.a)||0};
-  /* any hole can bring a gale: a random roll every time you play it */
-  if(Math.random()<REC.galeP){H.wind={s:Math.round(REC.gale[0]+Math.random()*(REC.gale[1]-REC.gale[0])),a:Math.random()*6.283};H.gale=1;const ws=H.wind.s;setTimeout(()=>{try{note('','💨 Strong wind on this hole: '+ws+' mph',3)}catch(e){}},1800)}}}catch(e){}return H}}
+  /* the pins and the wind change every day (midnight Central) and are the same for everyone that day */
+  const day=recDay(),c=CAR,ci=H.cid;CAR=null;try{H.cid=ci+'@'+day;dayPin(H,3)}finally{CAR=c;H.cid=ci}
+  const wr=rng(hashStr('recwind:'+day+':'+H.i));H.wind={s:Math.max(REC.windMin,Math.round(((H.wind&&H.wind.s)||0)*REC.wind*(.6+wr()*.8))),a:wr()*6.283};
+  if(wr()<REC.galeP){H.wind={s:Math.round(REC.gale[0]+wr()*(REC.gale[1]-REC.gale[0])),a:wr()*6.283};H.gale=1;const ws=H.wind.s;setTimeout(()=>{try{note('','💨 Strong wind on this hole: '+ws+' mph',3)}catch(e){}},1800)}}}catch(e){}return H}}
 /* Record Mode: no shot goes past 400 yards, the same cap as everywhere else */
 /* Blake's drives: 350 to 400 yards everywhere but the Long Drive contest, Record Mode included (carry held to 385, the roll stops at 400) */
 const BLAKE={carryMax:385,max:400};
@@ -2443,9 +2445,11 @@ const capOn=()=>S&&club!==PUTTER&&(S.mode==='rec'||(S.mode!=='ld'&&mine()));
 {const _pw=pickWx;pickWx=function(){if(S&&S.mode==='rec')return'clear';return _pw.apply(this,arguments)}}
 {const _aw=applyWx;applyWx=function(H){const r=_aw.apply(this,arguments);try{if(S&&S.mode==='rec'){SURF.G.rest*=1.45;SURF.G.mu*=.7;SURF.G.slide=Math.min(.65,SURF.G.slide*1.25);SURF.X.rest*=1.2}}catch(e){}return r}}
 function recBest(){const O=OU(),u=O&&O.get();if(!u)return null;return O.local().find(r=>r.u.toLowerCase()===u.toLowerCase())||null}
-function recFill(el,me,n){const O=OU();if(!el||!O)return;O.rankings().then(v=>{if(!el.isConnected)return;el.innerHTML=v.rows.length?O.table(v.rows,me,n):'<p class="rk-empty">No scores yet. Be the first on the board!</p>';
-  const lab=el.parentNode&&el.parentNode.querySelector('.rk-src');if(lab)lab.textContent=v.online?'Everyone’s best scores, live.':v.offline?'Offline right now: showing scores from this device.':'Scores from this device.'})}
-function recRules(){return`The Gauntlet, a 9-hole course you only play here, every hole different (par ${(COURSES[REC.course].pars||[]).slice(REC.range[0],REC.range[1]).reduce((a,b)=>a+b,0)||36}) at its hardest: a tiny sweet spot, drives that top out at 400 yards, bending holes with a narrow fairway down the middle, water down both sides and a few big trees in the way on every hole, a gallery that reacts to every shot, Sunday pins on small, sloped, rock-hard, lightning-fast greens, long par 3s, wind that moves your putts (and some holes blow harder), no tap-ins, and no putting help: no line, no target, no read. No simulating. A good round is around 12 over par, and even a near-perfect one is about 1 over. The holes and pins are the same for everyone; the wind is not.`}
+function recFill(el,me,n,w){const O=OU();if(!el||!O)return;el.dataset.w=w||'all';O.rankings(w).then(v=>{if(el.dataset.w!==(w||'all'))return;if(!el.isConnected)return;el.innerHTML=v.rows.length?O.table(v.rows,me,n):'<p class="rk-empty">No scores yet. Be the first on the board!</p>';
+  const lab=el.parentNode&&el.parentNode.querySelector('.rk-src');if(lab)lab.textContent=(w==='day'?'Today’s best scores. A new board starts every day at midnight (Central time). ':'Everyone’s best scores, all-time. ')+(v.online?'Live.':v.offline?'Offline right now: showing scores from this device.':'Scores from this device.')})}
+const recTabs=w=>`<div class="row rbt"><button class="chip" type="button" data-rb="day" aria-pressed="${w==='day'}">Today</button><button class="chip" type="button" data-rb="all" aria-pressed="${w!=='day'}">All-time</button></div><p class="rk-src" style="color:var(--muted);margin:0 0 6px">Loading…</p><div id="recBoard"></div>`;
+function recBadges(){const O=OU();if(!O||!O.badges)return'';const B=O.badges();return`<div class="bdgs">${B.list.map(b=>{const on=B.have.includes(b.id);return`<span class="bdg${on?' on':''}" title="${esc(b.d)}">${b.i} ${esc(b.n)}${b.id==='bh'&&!on?` ${B.birdies}/9`:''}${on?' ✓':''}</span>`}).join('')}</div>`}
+function recRules(){return`The Gauntlet, a 9-hole course you only play here, every hole different (par ${(COURSES[REC.course].pars||[]).slice(REC.range[0],REC.range[1]).reduce((a,b)=>a+b,0)||36}) at its hardest: a tiny sweet spot, drives that top out at 400 yards, bending holes with a narrow fairway down the middle, water down both sides and a few big trees in the way on every hole, a gallery that reacts to every shot, Sunday pins on small, sloped, rock-hard, lightning-fast greens, long par 3s, wind that moves your putts (and some holes blow harder), no tap-ins, and no putting help: no line, no target, no read. No simulating. A good round is around 12 over par, and even a near-perfect one is about 1 over. The pins and the wind change every day at midnight (Central time) and are the same for everyone that day, so there’s a Today board next to the all-time rankings.`}
 function recSignIn(msg){const O=OU(),L=O?O.list():[];
   showCard(`<h2>🏆 Record Mode</h2><p>Pick a username for the rankings. It’s how everyone sees your score.</p>
   <div class="row"><input id="recU" maxlength="16" placeholder="Your username" aria-label="Username" autocomplete="off" style="font:700 18px var(--body);padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:#0b0f11;color:var(--fg);min-width:0;flex:1 1 180px"><button class="go" type="button" data-a="recsign">Sign in</button></div>
@@ -2455,9 +2459,9 @@ function recSignIn(msg){const O=OU(),L=O?O.list():[];
 function recIntro(){const O=OU();if(!O){showCard('<h2>Record Mode</h2><p>Record Mode could not load. Reload the page and try again.</p><div class="row"><button class="go" type="button" data-a="menu">Menu</button></div>');return}
   const u=O.get();if(!u){recSignIn();return}const b=recBest();
   showCard(`<h2>🏆 Record Mode</h2><p>Signed in as <b style="color:var(--led)">${esc(u)}</b> · <button class="lnk" type="button" data-a="recswitch">Switch user</button></p><p>${recRules()}</p>
-  <p class="bigt">${b?`Your record: ${O.toPar(b.s)} (${b.t})`:'No record yet'}</p>
+  <p class="bigt">${b?`Your record: ${O.toPar(b.s)} (${b.t})`:'No record yet'}</p><p id="recToday" style="margin:0;color:var(--muted)"></p>
   <div class="row"><button class="go" type="button" data-a="recplay">Start Record Mode</button><button class="btn" type="button" data-a="menu">Menu</button></div>
-  <h3>Rankings</h3><p class="rk-src" style="color:var(--muted);margin:0 0 6px">Loading…</p><div id="recBoard"></div>`);recFill($('recBoard'),u,25)}
+  <h3>Badges</h3>${recBadges()}<h3>Rankings</h3>${recTabs('day')}`);recFill($('recBoard'),u,25,'day');O.rankings('day').then(v=>{const el=$('recToday');const m=v.rows.find(x=>x.u.toLowerCase()===u.toLowerCase());if(el)el.textContent=m?`Your best today: ${O.toPar(m.s)} (${m.t})`:'No round yet today'})}
 $('ovc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,O=OU();
   if(b.dataset.recu){e.stopPropagation();if(O&&O.set(b.dataset.recu))recIntro();return}
   if(a==='recgo'){e.stopPropagation();audio();recIntro();return}
@@ -2467,12 +2471,13 @@ $('ovc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 $('ovc').addEventListener('keydown',e=>{if(e.target&&e.target.id==='recU'&&e.key==='Enter'){e.preventDefault();e.stopPropagation();const b=$('ovc').querySelector('[data-a="recsign"]');if(b)b.click()}},true);
 {const _er=endRound;endRound=function(){const r=_er.apply(this,arguments);try{if(S&&S.mode==='rec'){const O=OU(),p=S.players[0],full=S.h1-S.h0,done=Object.keys(p.card).length===full,u=O&&O.get();
     let h='';if(!done)h='<p>Record Mode only counts a full 9 holes.</p>';else if(!u)h='<p>Sign in with a username to put your score on the rankings.</p>';
-    else{const s=p.total-parThru(p),res=O.submit(s,p.total),bc=s<0?60:25;if(res&&res.newBest){addCoins(bc);sfx.clap(10)}
-      h=`<p class="bigt">${res&&res.newBest?'🏆 New record for '+esc(u)+'! +'+bc+' bonus coins':'Your record: '+O.toPar(res.best.s)+' ('+res.best.t+')'}</p><p id="recPlace" style="margin:0"></p><h3>Rankings</h3><p class="rk-src" style="color:var(--muted);margin:0 0 6px">Loading…</p><div id="recBoard"></div>`;
-      setTimeout(()=>{recFill($('recBoard'),u,10);O.rankings().then(v=>{const el=$('recPlace');if(!el)return;const i=v.rows.findIndex(x=>x.u.toLowerCase()===u.toLowerCase());if(i>=0)el.textContent=`You’re ranked ${O.rank(v.rows,v.rows[i])} of ${v.rows.length}.`})},0)}
+    else{const s=p.total-parThru(p),res=O.submit(s,p.total),bc=s<0?60:25;if(res&&res.newBest){addCoins(bc);sfx.clap(10)}else if(res&&res.newDayBest)addCoins(10);
+      const nb=O.award?O.award({s,water:S.recWater||0}):[];if(nb.length){sfx.clap(30);setTimeout(()=>{try{celebrate('New badge'+(nb.length>1?'s':''),nb.map(b=>b.i+' '+b.n).join(' · '))}catch(e){}},900)}
+      h=`<p class="bigt">${res&&res.newBest?'🏆 New record for '+esc(u)+'! +'+bc+' bonus coins':'Your record: '+O.toPar(res.best.s)+' ('+res.best.t+')'}</p><p style="margin:0">${res&&res.newDayBest?'⭐ Your best round today'+(res.newBest?'':' (+10 coins)'):'Your best today: '+O.toPar(res.dayBest.s)+' ('+res.dayBest.t+')'}${S.recWater?` · ${S.recWater} in the water`:' · no water balls'}</p>${nb.length?`<p class="bigt">New badge${nb.length>1?'s':''}: ${nb.map(b=>b.i+' '+esc(b.n)).join(' · ')}</p>`:''}<p id="recPlace" style="margin:0"></p><h3>Badges</h3>${recBadges()}<h3>Rankings</h3>${recTabs('day')}`;
+      setTimeout(()=>{recFill($('recBoard'),u,10,'day');Promise.all([O.rankings('day'),O.rankings('all')]).then(([d,a])=>{const el=$('recPlace');if(!el)return;const f=v=>{const i=v.rows.findIndex(x=>x.u.toLowerCase()===u.toLowerCase());return i>=0?`${O.rank(v.rows,v.rows[i])} of ${v.rows.length}`:''};const t=f(d),al=f(a);el.textContent=[t&&`Ranked ${t} today`,al&&`${al} all-time`].filter(Boolean).join(' · ')+'.'})},0)}
     const row=$('ovc').querySelector('.row:last-of-type');if(row)row.insertAdjacentHTML('beforebegin',h);const pa=$('ovc').querySelector('[data-a="again"]');if(pa)pa.textContent='Try again'}}catch(e){}return r}}
 {const _m=menu;menu=function(){const r=_m.apply(this,arguments);try{const md=$('ovc').querySelector('.modes'),O=OU(),top=$('ovc').querySelector('.lockbtn');if(md&&!$('ovc').querySelector('[data-a="recgo"]')){const u=O&&O.get(),b=recBest();
-    (top||md).insertAdjacentHTML(top?'beforebegin':'afterbegin',`<button class="mode recm" type="button" data-a="recgo"><b>🏆 Record Mode</b><small>Extremely hard: 9 holes of The Gauntlet, its own course, with 400-yard max drives, bending fairways with water on both sides and a few big trees in the way, a gallery on every hole, tiny sloped lightning-fast greens, wind that moves putts, no tap-ins and no putting help. Post your best score on the rankings.${u?` <span class="recme">${esc(u)}: ${b?'best '+O.toPar(b.s):'no record yet'}<span class="recrk"></span></span>`:' Sign in with a username to play.'}</small></button>`);
+    (top||md).insertAdjacentHTML(top?'beforebegin':'afterbegin',`<button class="mode recm" type="button" data-a="recgo"><b>🏆 Record Mode</b><small>Extremely hard: 9 holes of The Gauntlet, its own course, with 400-yard max drives, bending fairways with water on both sides and a few big trees in the way, a gallery on every hole, new pins and wind every day, tiny sloped lightning-fast greens, wind that moves putts, no tap-ins and no putting help. Post your best score on the rankings.${u?` <span class="recme">${esc(u)}: ${b?'best '+O.toPar(b.s):'no record yet'}<span class="recrk"></span></span>`:' Sign in with a username to play.'}</small></button>`);
     if(u&&b)O.rankings().then(v=>{const el=$('ovc').querySelector('.recrk');const i=v.rows.findIndex(x=>x.u.toLowerCase()===u.toLowerCase());if(el&&i>=0)el.textContent=` · ranked ${O.rank(v.rows,v.rows[i])} of ${v.rows.length}`})}}catch(e){}return r}}
 /* ---------- updates mid-round: a newer version loads between holes and the round carries on ---------- */
 const RES_K='golf-resume',RESUMABLE=m=>['stroke','rec','tour','career','daily','par3','match','skins','scramble'].includes(m);
@@ -2510,6 +2515,36 @@ let cheerT=0,cheerS=0,cheerOn=false;function cheer(st,dur){cheerS=Math.max(st,pe
     if(why==='holed'){if(wasPutt){sfx.clap(40);cheer(.6,1600)}}
     else if(why==='rest'&&!wasPutt){if(lie==='G'){sfx.clap(ft<20?45:28);cheer(ft<20?.6:.35,1400)}else if(lie==='F'){sfx.clap(tot>=340?40:22);if(tot>=340)crowd('ooh');else cheer(.3,1100)}else if(lie==='X')sfx.clap(14);else if(lie==='R'||lie==='D')sfx.clap(6);else if(lie==='B')crowd('aww')}
     else if(why==='rest'&&wasPutt&&ft>=4)sfx.clap(10)}}catch(e){}return r}}
+/* ---------- Record Mode extras: Today/All-time tabs, a live leaderboard on screen, a TV-style board at every tee, badges ---------- */
+document.head.insertAdjacentHTML('beforeend',`<style>.reclive{background:rgba(8,14,20,.74);border:1px solid rgba(255,255,255,.22);border-radius:8px;padding:6px 10px;font:700 13px/1.35 var(--body);color:#fff;display:grid;gap:1px;text-align:left;min-width:160px;margin-top:6px}
+.reclive b{font:900 13px/1.2 var(--display);letter-spacing:.1em;color:var(--led)}.reclive .rw{display:flex;gap:8px}.reclive .rw i{font-style:normal;margin-left:auto}.reclive .me{color:var(--led);border-top:1px solid rgba(255,255,255,.18);margin-top:2px;padding-top:2px}
+html.touch .reclive .rw,html.touch .reclive b{display:none}html.touch .reclive{min-width:0;padding:4px 8px;font-size:12px}
+.bdgs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}.bdg{font:700 14px var(--body);padding:5px 10px;border-radius:999px;border:1px dashed rgba(255,255,255,.3);color:var(--muted)}.bdg.on{border:1px solid var(--led);color:var(--fg);background:rgba(255,200,40,.12)}</style>`);
+$('ovc').addEventListener('click',e=>{const b=e.target.closest('button[data-rb]');if(!b)return;e.stopPropagation();const w=b.dataset.rb,O=OU();for(const x of $('ovc').querySelectorAll('[data-rb]'))x.setAttribute('aria-pressed',String(x===b));const el=$('recBoard');if(el){el.innerHTML='';recFill(el,O&&O.get(),25,w)}},true);
+const ordn=n=>n+((n%10===1&&n%100!==11)?'st':(n%10===2&&n%100!==12)?'nd':(n%10===3&&n%100!==13)?'rd':'th');
+function recLiveUpd(){let el=$('recLive');if(!el){const tr=document.querySelector('.hud .tr');if(!tr)return;tr.insertAdjacentHTML('beforeend','<div class="reclive" id="recLive" hidden></div>');el=$('recLive')}
+  if(!S||S.mode!=='rec'){el.hidden=true;return}const O=OU();if(!O)return;const p=S.players[0],thru=Object.keys(p.card).length,cs=thru?p.total-parThru(p):0,u=(O.get()||'').toLowerCase();
+  O.rankings('day').then(v=>{if(!S||S.mode!=='rec')return;const rows=v.rows.filter(r=>r.u.toLowerCase()!==u),ahead=rows.filter(r=>r.s<cs).length,tie=rows.some(r=>r.s===cs),pos=tie?'T'+(ahead+1):ordn(ahead+1);
+    el.innerHTML=`<b>TODAY · LIVE</b>${rows.slice(0,3).map(r=>`<span class="rw"><span>${O.rank(rows,r)}. ${esc(r.u)}</span><i>${O.toPar(r.s)}</i></span>`).join('')}<span class="me">${rows.length?(ahead===0&&!tie?'You’d lead today':`You’re ${pos} today`):'You’d lead today'} · ${O.toPar(cs)}${thru?` thru ${thru}`:''}</span>`;el.hidden=false})}
+{const _sh=startHole;startHole=function(){const r=_sh.apply(this,arguments);try{recLiveUpd()}catch(e){}return r}}
+{const _m=menu;menu=function(){const r=_m.apply(this,arguments);try{const el=$('recLive');if(el)el.hidden=true}catch(e){}return r}}
+{const _eh=endHole;endHole=function(){const i=S&&S.hole;const r=_eh.apply(this,arguments);try{if(S&&S.mode==='rec'){const p=S.players[0],v=p.card[i],O=OU();
+    if(O&&O.award&&v!=null&&v-HOLE.par<=-1){const got=O.award({birdie:i}),B=O.badges();setTimeout(()=>{try{if(got.length)celebrate('New badge',got.map(b=>b.i+' '+b.n).join(' · '));else note('🐦 Birdie Hunter',`${B.birdies} of 9 holes birdied`,2.2)}catch(e){}},2600)}
+    recLiveUpd()}}catch(e){}return r}}
+{const _sr3=shotReport;shotReport=function(why){try{if(S&&S.mode==='rec'&&why==='water')S.recWater=(S.recWater||0)+1}catch(e){}return _sr3.apply(this,arguments)}}
+function recTVBoard(H){const tex=canvasTex(512,300,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#123a24');g.addColorStop(1,'#0a2115');x.fillStyle=g;x.fillRect(0,0,w,h);
+    x.fillStyle='#c8202f';x.fillRect(0,0,w,40);x.fillStyle='#fff';x.font='800 22px "Work Sans",sans-serif';x.textAlign='left';x.fillText('THE GAUNTLET · RECORD MODE',16,28);
+    x.font='900 92px "Big Shoulders Display",Impact,sans-serif';x.fillText(String(H.i+1),22,140);x.font='900 30px "Big Shoulders Display",Impact,sans-serif';x.fillText('HOLE',24,62+8);
+    x.font='italic 800 26px "Work Sans",sans-serif';x.fillStyle='#ffd34d';x.fillText(H.hname.toUpperCase(),22,186);x.fillStyle='#fff';x.font='800 30px "Work Sans",sans-serif';x.fillText(`PAR ${H.par}`,22,230);x.fillText(`${Math.round(H.gEnd)} YDS`,22,268);
+    let x0=1e9,x1=-1e9,z1=0;for(const q of H.CL){x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);z1=Math.max(z1,q.z)}const bx=290,by=52,bw=200,bh=232,sc=Math.min(bw/Math.max(60,x1-x0+60),bh/(z1+30));
+    const pts=H.CL.slice(0,65).map(q=>[bx+bw/2-(q.x-(x0+x1)/2)*sc,by+bh-8-q.z*sc]);x.lineCap='round';x.lineJoin='round';
+    for(const[c,wd]of[['#2f86c9',Math.max(14,H.fwW*sc*1.9)],['#3f8a36',Math.max(9,H.fwW*sc*1.2)],['#79c95a',Math.max(5,H.fwW*sc*.75)]]){x.strokeStyle=c;x.lineWidth=wd;x.beginPath();pts.forEach((q,k)=>k?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.stroke()}
+    const e=pts[pts.length-1];x.fillStyle='#a9ef86';x.beginPath();x.arc(e[0],e[1],9,0,7);x.fill();x.fillStyle='#c8202f';x.fillRect(e[0]-1,e[1]-20,3,20);x.fillRect(e[0]+2,e[1]-20,9,6);x.fillStyle='#fff';x.beginPath();x.arc(pts[0][0],pts[0][1],5,0,7);x.fill()});
+  const q=ptAt(H.CL,H.acc,46),off=Math.min(H.fwW/2+2,19),bxp=q.x+q.nx*off,bz=q.z+q.nz*off,grp=new T3.Group(),y=hAt(bxp,bz);grp.position.set(bxp,y,bz);grp.rotation.y=Math.atan2(0-bxp,-12-bz);
+  const bd=new T3.Mesh(new T3.PlaneGeometry(8.5,5),new T3.MeshBasicMaterial({map:tex}));bd.position.set(0,4.4,.02);grp.add(bd);
+  const fr=new T3.Mesh(new T3.BoxGeometry(8.9,5.4,.25),new T3.MeshLambertMaterial({color:0x1d2126}));fr.position.set(0,4.4,-.14);grp.add(fr);
+  for(const sx of[-3.4,3.4]){const po=new T3.Mesh(new T3.BoxGeometry(.3,1.9,.3),new T3.MeshLambertMaterial({color:0x2a2e33}));po.position.set(sx,.95,-.14);grp.add(po)}world.add(grp)}
+{const _bh=buildHole;buildHole=function(H){const r=_bh.apply(this,arguments);try{if(S&&S.mode==='rec'&&H&&H.par&&H.CL)recTVBoard(H)}catch(e){}return r}}
 window.__golf={swingPose,customHole,playReel,cardPicture,get BSPEC(){return BSPEC},set BSPEC(v){BSPEC=v},P3POOL,get aceMode(){return aceMode},lieCond,EVENTS,endHoleT:()=>endHole(),get ST(){return ST},get CU(){return CU},set CU(v){CU=v},RIVALS,caddieTalk,rangeHole,applyWx,WX,say,crowd,get rainOn(){return rain.m.visible},readPutt,cam,golfer,ballMesh,scene,endRound,careerScreen,puttEff,puttScale,aimTarget,startReplay,get CAR(){return CAR},get shape(){return shape},set shape(v){shape=v},get S(){return S},get HOLE(){return HOLE},swingPress,keys,CLUBS,V0,hAt,surfAt,makeHole,buildHole,newRound,get club(){return club},set club(v){club=v},get aim(){return aim},set aim(v){aim=v},get meter(){return meter},fire,pinDist,stepBall};
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 lin(scene);menu();requestAnimationFrame(frame);
