@@ -2013,7 +2013,7 @@ $('ovc').addEventListener('click',e=>{const b=e.target.closest('[data-a="simback
 
 
 /* ---------- updates: a small version tag, and a notice when the live site has a newer version ---------- */
-const BUILD='104-1798900000';
+const BUILD='105-1799000000';
 {const tag=document.createElement('span');tag.className='buildtag';tag.textContent='Version '+BUILD.split('-')[0];document.querySelector('.top a').after(tag);
   let shown=false;const check=()=>{if(shown||!navigator.onLine)return;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&m[1]!=='__BUILD__'){shown=true;if(onNewBuild(m[1]))return;const b=document.createElement('div');b.className='updbar';b.innerHTML=`<span>A new version of Pin High is ready.</span><button class="go" type="button">Update now</button>`;b.querySelector('button').onclick=()=>{location.reload()};document.body.append(b)}}).catch(()=>{})};
   setTimeout(check,4000);setInterval(check,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()})}
@@ -2588,6 +2588,17 @@ const RUNMU=[.43,.63,.66,.69,.73,.77,.8,.84,.88,.92],RUNK=1.2;
 /* Record Mode is always night golf: set at every hole, so a resumed or updated round goes under the lights too */
 {const _sh=startHole;startHole=function(){try{if(S&&S.mode==='rec'){S.night=1;S.wx='night'}}catch(e){}return _sh.apply(this,arguments)}}
 {const _bh=buildHole;buildHole=function(H){try{if(S&&S.mode==='rec'){S.night=1;S.wx='night'}}catch(e){}return _bh.apply(this,arguments)}}
+/* ---------- the putting line: a thick glowing stripe on the green instead of a hairline ---------- */
+const PRIB=(()=>{const N=300,g=new T3.BufferGeometry(),pos=new Float32Array(N*2*3),idx=[];for(let i=0;i<N-1;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}
+  g.setAttribute('position',new T3.BufferAttribute(pos,3));g.setIndex(idx);g.setDrawRange(0,0);
+  const m=new T3.Mesh(g,new T3.MeshBasicMaterial({color:0xffc23d,transparent:true,opacity:.9,depthWrite:false,side:T3.DoubleSide,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));
+  m.frustumCulled=false;m.renderOrder=3;m.visible=false;scene.add(m);return{m,g,pos,key:''}})();
+function pribSync(){const L=puttLine;let n=L&&L.geometry?L.geometry.drawRange.count:0;if(!isFinite(n))n=0;if(!L||n<2||!L.parent){PRIB.m.visible=false;PRIB.key='';return}
+  const a=L.geometry.attributes.position.array,k=ppKey+'|'+n;PRIB.m.material.color.copy(L.material.color);PRIB.m.visible=true;if(k===PRIB.key)return;PRIB.key=k;
+  const W=.055,P=PRIB.pos;for(let i=0;i<n;i++){const j=Math.min(n-1,i+1),h=Math.max(0,i-1),dx=a[j*3]-a[h*3],dz=a[j*3+2]-a[h*3+2],l=Math.hypot(dx,dz)||1,ox=-dz/l*W,oz=dx/l*W,y=a[i*3+1]+.01;
+    P.set([a[i*3]+ox,y,a[i*3+2]+oz,a[i*3]-ox,y,a[i*3+2]-oz],i*6)}
+  PRIB.g.attributes.position.needsUpdate=true;PRIB.g.setDrawRange(0,(n-1)*6);PRIB.g.computeBoundingSphere()}
+{const _pt=partsTick;partsTick=function(dt){_pt.apply(this,arguments);try{pribSync()}catch(e){}}}
 window.__golf={swingPose,customHole,playReel,cardPicture,get BSPEC(){return BSPEC},set BSPEC(v){BSPEC=v},P3POOL,get aceMode(){return aceMode},lieCond,EVENTS,endHoleT:()=>endHole(),get ST(){return ST},get CU(){return CU},set CU(v){CU=v},RIVALS,caddieTalk,rangeHole,applyWx,WX,say,crowd,get rainOn(){return rain.m.visible},readPutt,cam,golfer,ballMesh,scene,endRound,careerScreen,puttEff,puttScale,aimTarget,startReplay,get CAR(){return CAR},get shape(){return shape},set shape(v){shape=v},get S(){return S},get HOLE(){return HOLE},swingPress,keys,CLUBS,V0,hAt,surfAt,makeHole,buildHole,newRound,get club(){return club},set club(v){club=v},get aim(){return aim},set aim(v){aim=v},get meter(){return meter},fire,pinDist,stepBall};
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 lin(scene);menu();requestAnimationFrame(frame);
