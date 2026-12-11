@@ -911,7 +911,7 @@ function stepBall(dt){const B=S.ball,H=HOLE;if(!B)return;
     if(B.y<=g){B.y=g;const s=surfAt(B.x,B.z);if(!B.carry){B.carry=hyp(B.x-S.shotStart.x,B.z-S.shotStart.z);B.land={x:B.x,z:B.z,vy:B.vy};if((s==='G'||s==='X')&&B.spk>1.38&&!B.trees){const h=hyp(B.vx,B.vz)||1;B.zip=Math.min(2.3,(B.spk-1.38)*.26*hyp(B.vx,B.vy,B.vz));B.zdx=B.vx/h;B.zdz=B.vz/h}if(B.aimDir!=null&&B.trees===0){const ux=Math.sin(B.aimDir),uz=Math.cos(B.aimDir),along=B.vx*ux+B.vz*uz,lat=B.vx*uz-B.vz*ux,k=.35;B.vx=ux*along+uz*lat*k;B.vz=uz*along-ux*lat*k}const vh=hyp(B.vx,B.vz)||1;if(s==='B')burst(B.x,g,B.z,'sand',16,B.vx/vh,B.vz/vh,.7);else if(s==='W')burst(B.x,g,B.z,'water',36,0,0,1);else if(s!=='G')burst(B.x,g,B.z,'dust',5,B.vx/vh,B.vz/vh,.4)}
       if(s==='W'){return endBall('water')}if(s==='O'){return endBall('ob')}
       const P=SURF[s],gr=fairGrad(B.x,B.z,s),nl=hyp(gr.x,1,gr.z),nx=-gr.x/nl,ny=1/nl,nz=-gr.z/nl,vn=B.vx*nx+B.vy*ny+B.vz*nz;
-      let tx=B.vx-vn*nx,ty=B.vy-vn*ny,tz=B.vz-vn*nz;let slide=P.slide;if(s==='G'||s==='X')slide*=B.spk!=null?clamp(1.05-(B.spk-.9)*1.5,.08,1.15):clamp(1-1.1*(B.sp-.5),.1,1.2);if(B.spinAdj>0)slide=Math.min(1,slide+.12);
+      let tx=B.vx-vn*nx,ty=B.vy-vn*ny,tz=B.vz-vn*nz;let slide=P.slide;if(s==='G'||s==='X')slide*=B.spk!=null?clamp(1.05-(B.spk-.9)*1.5,.08,1.15):clamp(1-1.1*(B.sp-.5),.1,1.2);if(B.spinAdj>0)slide=Math.min(1,slide+.12);if(B.runMu&&(s==='F'||s==='T'))slide=Math.min(.9,slide*(1+(1-B.runMu)*RUNK));
       // hole it on the fly
       if(hyp(B.x-H.pin.x,B.z-H.pin.z)<.13&&-vn<16){return endBall('holed')}
       if(s==='B'){sfx.sand()}
@@ -922,7 +922,7 @@ function stepBall(dt){const B=S.ball,H=HOLE;if(!B)return;
   const s=surfAt(B.x,B.z);if(s==='W')return endBall('water');if(s==='O')return endBall('ob');
   const P=SURF[s],gr=fairGrad(B.x,B.z,s),v=hyp(B.vx,B.vz);
   const ox=B.x,oz=B.z;
-  let ax=-5/7*GRAV*gr.x,az=-5/7*GRAV*gr.z;if(v>1e-4){ax-=P.mu*GRAV*B.vx/v;az-=P.mu*GRAV*B.vz/v}
+  let ax=-5/7*GRAV*gr.x,az=-5/7*GRAV*gr.z;const mu=P.mu*((s==='F'||s==='T')&&B.runMu?B.runMu:1);if(v>1e-4){ax-=mu*GRAV*B.vx/v;az-=mu*GRAV*B.vz/v}
   const nvx=B.vx+ax*dt,nvz=B.vz+az*dt;
   if(v>1e-4&&(nvx*B.vx+nvz*B.vz)<0&&hyp(gr.x,gr.z)*5/7<P.mu*1.05){B.vx=0;B.vz=0}else{B.vx=nvx;B.vz=nvz}
   B.x+=B.vx*dt;B.z+=B.vz*dt;B.y=hAt(B.x,B.z);
@@ -2011,7 +2011,7 @@ $('ovc').addEventListener('click',e=>{const b=e.target.closest('[data-a="simback
 
 
 /* ---------- updates: a small version tag, and a notice when the live site has a newer version ---------- */
-const BUILD='98-1798300000';
+const BUILD='99-1798400000';
 {const tag=document.createElement('span');tag.className='buildtag';tag.textContent='Version '+BUILD.split('-')[0];document.querySelector('.top a').after(tag);
   let shown=false;const check=()=>{if(shown||!navigator.onLine)return;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&m[1]!=='__BUILD__'){shown=true;if(onNewBuild(m[1]))return;const b=document.createElement('div');b.className='updbar';b.innerHTML=`<span>A new version of Pin High is ready.</span><button class="go" type="button">Update now</button>`;b.querySelector('button').onclick=()=>{location.reload()};document.body.append(b)}}).catch(()=>{})};
   setTimeout(check,4000);setInterval(check,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()})}
@@ -2582,6 +2582,9 @@ function recAcesHTML(list){return list.length?list.slice(0,8).map((a,i)=>`<div c
 function recAcesFill(){const el=$('recAces'),O=OU();if(!el||!O||!O.aces)return;O.aces().then(v=>{RACES=v||[];const e2=$('recAces');if(e2)e2.innerHTML=recAcesHTML(RACES)})}
 $('ovc').addEventListener('click',e=>{const b=e.target.closest('button[data-a="recace"]');if(!b)return;e.stopPropagation();e.preventDefault();recWatch(RACES[+b.dataset.i])},true);
 document.head.insertAdjacentHTML('beforeend','<style>.acerow{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:6px 10px;border-radius:8px;background:#0b0f11;border:1px solid var(--line);margin:0 0 4px}.acerow .btn{padding:5px 12px;font-size:14px}</style>');
+/* ---------- normal full shots run out on the fairway: drives roll about 40 yards, irons 15 to 25 (not with backspin or the Approach, Backspin, Flop or Stinger shots; topspin runs even farther) ---------- */
+const RUNMU=[.43,.63,.66,.69,.73,.77,.8,.84,.88,.92],RUNK=1.2;
+{const _lb=launchBall;launchBall=function(pw,e){const chip=!chipRaw&&chipLive();const B=_lb.apply(this,arguments);try{const st=STYPES[stype][0];if(B&&!chip&&club!==PUTTER&&spin>=0&&RUNMU[club]&&!['approach','spinner','flop','stinger'].includes(st))B.runMu=spin>0?1-(1-RUNMU[club])*.4:RUNMU[club]}catch(x){}return B}}
 window.__golf={swingPose,customHole,playReel,cardPicture,get BSPEC(){return BSPEC},set BSPEC(v){BSPEC=v},P3POOL,get aceMode(){return aceMode},lieCond,EVENTS,endHoleT:()=>endHole(),get ST(){return ST},get CU(){return CU},set CU(v){CU=v},RIVALS,caddieTalk,rangeHole,applyWx,WX,say,crowd,get rainOn(){return rain.m.visible},readPutt,cam,golfer,ballMesh,scene,endRound,careerScreen,puttEff,puttScale,aimTarget,startReplay,get CAR(){return CAR},get shape(){return shape},set shape(v){shape=v},get S(){return S},get HOLE(){return HOLE},swingPress,keys,CLUBS,V0,hAt,surfAt,makeHole,buildHole,newRound,get club(){return club},set club(v){club=v},get aim(){return aim},set aim(v){aim=v},get meter(){return meter},fire,pinDist,stepBall};
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 lin(scene);menu();requestAnimationFrame(frame);
