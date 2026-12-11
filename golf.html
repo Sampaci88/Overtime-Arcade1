@@ -2013,7 +2013,7 @@ $('ovc').addEventListener('click',e=>{const b=e.target.closest('[data-a="simback
 
 
 /* ---------- updates: a small version tag, and a notice when the live site has a newer version ---------- */
-const BUILD='102-1798700000';
+const BUILD='103-1798800000';
 {const tag=document.createElement('span');tag.className='buildtag';tag.textContent='Version '+BUILD.split('-')[0];document.querySelector('.top a').after(tag);
   let shown=false;const check=()=>{if(shown||!navigator.onLine)return;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&m[1]!=='__BUILD__'){shown=true;if(onNewBuild(m[1]))return;const b=document.createElement('div');b.className='updbar';b.innerHTML=`<span>A new version of Pin High is ready.</span><button class="go" type="button">Update now</button>`;b.querySelector('button').onclick=()=>{location.reload()};document.body.append(b)}}).catch(()=>{})};
   setTimeout(check,4000);setInterval(check,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()})}
@@ -2585,6 +2585,9 @@ document.head.insertAdjacentHTML('beforeend','<style>.acerow{display:flex;gap:10
 /* ---------- normal full shots run out on the fairway: drives roll about 40 yards, irons 15 to 25 (not with backspin or the Approach, Backspin, Flop or Stinger shots; topspin runs even farther) ---------- */
 const RUNMU=[.43,.63,.66,.69,.73,.77,.8,.84,.88,.92],RUNK=1.2;
 {const _lb=launchBall;launchBall=function(pw,e){const chip=!chipRaw&&chipLive();const B=_lb.apply(this,arguments);try{if(B&&club>=3&&club!==PUTTER)B.ctl=1;const st=STYPES[stype][0];if(B&&!chip&&club!==PUTTER&&spin>=0&&RUNMU[club]&&!['approach','spinner','flop','stinger'].includes(st)){const k=spin>0?1-(1-RUNMU[club])*.4:RUNMU[club];B.runSl=k;if(club<=2)B.runMu=k}}catch(x){}return B}}
+/* Record Mode is always night golf: set at every hole, so a resumed or updated round goes under the lights too */
+{const _sh=startHole;startHole=function(){try{if(S&&S.mode==='rec'){S.night=1;S.wx='night'}}catch(e){}return _sh.apply(this,arguments)}}
+{const _bh=buildHole;buildHole=function(H){try{if(S&&S.mode==='rec'){S.night=1;S.wx='night'}}catch(e){}return _bh.apply(this,arguments)}}
 window.__golf={swingPose,customHole,playReel,cardPicture,get BSPEC(){return BSPEC},set BSPEC(v){BSPEC=v},P3POOL,get aceMode(){return aceMode},lieCond,EVENTS,endHoleT:()=>endHole(),get ST(){return ST},get CU(){return CU},set CU(v){CU=v},RIVALS,caddieTalk,rangeHole,applyWx,WX,say,crowd,get rainOn(){return rain.m.visible},readPutt,cam,golfer,ballMesh,scene,endRound,careerScreen,puttEff,puttScale,aimTarget,startReplay,get CAR(){return CAR},get shape(){return shape},set shape(v){shape=v},get S(){return S},get HOLE(){return HOLE},swingPress,keys,CLUBS,V0,hAt,surfAt,makeHole,buildHole,newRound,get club(){return club},set club(v){club=v},get aim(){return aim},set aim(v){aim=v},get meter(){return meter},fire,pinDist,stepBall};
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 lin(scene);menu();requestAnimationFrame(frame);
