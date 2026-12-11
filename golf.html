@@ -409,7 +409,9 @@ COURSES.gauntlet.trees=0;for(const h of COURSES.gauntlet.holes){h.rt=0;h.f=h.f.f
 /* Version 98: harder without water in any fairway: the side water hugs the fairway, pot bunkers sit in the drive zone, greens are ringed with sand and backed by water */
 COURSES.gauntlet.holes.forEach((h,i)=>{const sg=i%2?1:-1;if(h.p===3)h.L=Math.min(300,Math.round(h.L*1.05));if(h.p===4)h.L=Math.min(600,Math.round(h.L*1.07));for(const F of h.f)if(F[0]==='w'&&F[1]===25)F[2]=Math.sign(F[2])*(h.cx?6:3.5);
   if(h.p>=4){h.f.push(['bc',Math.min(h.L-170,345),4*sg,2.6,3.1],['bc',Math.min(h.L-150,382),-5*sg,2.6,3.1],['gb',180,2.6,2.1],['gw',0,2.9,11,6])}
-  h.f.push(['gb',145,3,2.2],['gb',-145,3,2.2],['gb',sg*75,2.4,2.6])});
+  h.f.push(['gb',145,3,2.2],['gb',-145,3,2.2],['gb',sg*75,2.4,2.6]);
+  /* Version 102: pot bunkers where 330-yard drives come down, so the landing area is tight */
+  if(h.p>=4&&h.L>420)h.f.push(['bc',300,-10*sg,2.4,2.8],['bc',318,9*sg,2.4,2.8],['bc',332,0,2.5,3])});
 DESIGNS.gauntlet=COURSES.gauntlet.holes.map(h=>[h.p===3?'carry':h.dl?(h.dl[0]>0?'doglegL':'doglegR'):'straight',h.n]);
 DESIGNS.bay=COURSES.bay.holes.map(h=>[h.f.some(x=>x[0]==='oc'||x[0]==='og')?(h.p===3?'carry':'cliffL'):h.dl?(h.dl[0]>0?'doglegL':'doglegR'):'straight',h.n]);
 const parFor=(cid,i)=>{const C=COURSES[cid];return C&&C.pars?C.pars[i%18]:PARS[i%18]};
@@ -1235,7 +1237,7 @@ function applyWx(H){const w=(S&&S.wx)||'clear',C=H.C;
   if(w==='rain'){paintSky(0x6b7783,0xa9b2ba,0xc2c8cd);fogC(0xa3acb4,90,QUAL==='low'?700:900);hemi.intensity=.78;sun.intensity=.5;sunSprite.visible=false;for(const m of clouds)m.material.color.set(0x8a939c);rain.m.visible=true;rainSound(true);
     for(const k of['T','F','R','D','X'])if(SURF[k]){SURF[k].mu*=1.4;SURF[k].rest*=.75}SURF.G.mu*=1.22;SURF.G.rest*=.8;if(!H._wxw){H._wxw=1;H.wind.s+=3}}
   if(w==='night'){SUND.set(.12,.96,.18).normalize();paintSky(0x050b1d,0x18284a,0x2b3d66);fogC(0x0c1630,230,QUAL==='low'?1100:1500);hemi.intensity=.34;lc(hemi.color,0x9fb4ff);lc(hemi.groundColor,0x1c2e1c);sun.intensity=1.05;lc(sun.color,0xeef3ff);
-    renderer.toneMappingExposure=1.02;stars.visible=true;for(const m of clouds)m.visible=false;sunSprite.scale.set(260,260,1);sunSprite.material.color.set(0xdfe8ff);SUND.set(-.5,.55,.67).normalize();if(!(S&&S.night))lightTowers(H);SUND.set(.12,.96,.18).normalize()}
+    renderer.toneMappingExposure=1.02;stars.visible=true;for(const m of clouds)m.visible=false;sunSprite.scale.set(260,260,1);sunSprite.material.color.set(0xdfe8ff);SUND.set(-.5,.55,.67).normalize();if(!(S&&S.night)||S.mode==='rec')lightTowers(H);SUND.set(.12,.96,.18).normalize()}
   lin(world)}
 {const _bh=buildHole;buildHole=function(H){const r=_bh.apply(this,arguments);try{applyWx(H);if(S&&S.wx&&S.wx!=='clear'){if(H.W.length){const w=H.W[0];updateEnv(w.x,w.wl+2,w.z)}else updateEnv(H.G.x,hAt(H.G.x,H.G.z)+3,H.G.z)}}catch(e){console.warn(e)}return r}}
 {const _sh=startHole;startHole=function(){if(S&&!S.wx){S.wx=pickWx();if(S.wx!=='clear')setTimeout(()=>{if(S)note(WX[S.wx].ic+' '+WX[S.wx].n,{fog:'Thick fog this morning. Trust your yardages.',sunset:'Golden hour. The sun is low and in your eyes.',rain:'Rain: soft fairways, slow greens, less roll.',night:'Under the lights tonight.'}[S.wx],2.6)},900)}return _sh.apply(this,arguments)}}
@@ -2011,7 +2013,7 @@ $('ovc').addEventListener('click',e=>{const b=e.target.closest('[data-a="simback
 
 
 /* ---------- updates: a small version tag, and a notice when the live site has a newer version ---------- */
-const BUILD='101-1798600000';
+const BUILD='102-1798700000';
 {const tag=document.createElement('span');tag.className='buildtag';tag.textContent='Version '+BUILD.split('-')[0];document.querySelector('.top a').after(tag);
   let shown=false;const check=()=>{if(shown||!navigator.onLine)return;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&m[1]!=='__BUILD__'){shown=true;if(onNewBuild(m[1]))return;const b=document.createElement('div');b.className='updbar';b.innerHTML=`<span>A new version of Pin High is ready.</span><button class="go" type="button">Update now</button>`;b.querySelector('button').onclick=()=>{location.reload()};document.body.append(b)}}).catch(()=>{})};
   setTimeout(check,4000);setInterval(check,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()})}
@@ -2036,7 +2038,7 @@ function nightDress(H){const glowT=sunSprite.material.map,stickG=new T3.Cylinder
   hemi.intensity=.26;sun.intensity=.6;renderer.toneMappingExposure=.96}
 {const _bh=buildHole;buildHole=function(H){const r=_bh.apply(this,arguments);try{if(S&&S.night)nightDress(H)}catch(e){console.warn(e)}return r}}
 {const _bl=ballLook;ballLook=function(){const r=_bl.apply(this,arguments);try{const on=!!(S&&S.night);ballGlow.visible=on;ballMesh.material.emissive.set(on?0x4dff3a:0x000000);if(on){trail.material.color.set(0x8dff5a);trail.material.opacity=.8}else trail.material.opacity=.5}catch(e){}return r}}
-{const _er=endRound;endRound=function(){const night=S&&S.night,p=S&&S.players[0],full=S&&S.h1-S.h0,cid=S&&S.course;const r=_er.apply(this,arguments);try{if(night&&p){const d=p.total-parThru(p),key='golf-night-best',B=store.get(key,{}),k=cid+'-'+full,old=B[k],rec=old==null||d<old;if(rec){B[k]=d;store.set(key,B)}addCoins(15);
+{const _er=endRound;endRound=function(){const night=S&&S.night&&S.mode!=='rec',p=S&&S.players[0],full=S&&S.h1-S.h0,cid=S&&S.course;const r=_er.apply(this,arguments);try{if(night&&p){const d=p.total-parThru(p),key='golf-night-best',B=store.get(key,{}),k=cid+'-'+full,old=B[k],rec=old==null||d<old;if(rec){B[k]=d;store.set(key,B)}addCoins(15);
     const ov=$('ovc'),txt=`🌙 Night Golf at ${COURSES[cid].name} (${full} holes): ${d===0?'E':d>0?'+'+d:d}${rec?' · a new night record!':` · night record ${old===0?'E':old>0?'+'+old:old}`} · +15 coins`;if(ov)ov.querySelector('h2')?.insertAdjacentHTML('afterend',`<p class="bigt" style="color:#9dff6a">${esc(txt)}</p>`)}}catch(e){console.warn(e)}return r}}
 {const _m=menu;menu=function(){S&&(S.night=0);ballGlow.visible=false;const r=_m.apply(this,arguments);try{const md=$('ovc').querySelector('.modes'),B=store.get('golf-night-best',{}),k=cfg.course+'-'+(cfg.holes==='18'?18:9),b=B[k];
   if(md)md.insertAdjacentHTML('beforeend',`<button class="mode" type="button" data-a="cartm"><b>🛺 Golf Cart</b><small>Play a round and drive the cart to every shot. Hold Shift for turbo. Your total drive time is your score. Record here: ${(()=>{const b=store.get('golf-cart-best',{})[cfg.course+'-'+(cfg.holes==='18'?18:9)];return b==null?'—':b+' s'})()}</small></button>`);md.insertAdjacentHTML('beforeend',`<button class="mode" type="button" data-a="nightg"><b>🌙 Night Golf</b><small>A glowing ball, glow sticks down every fairway and lit-up greens. Plays the course and holes you picked, 1 to 4 players. Night record here: ${b==null?'—':b===0?'E':b>0?'+'+b:b}</small></button>`)}catch(e){console.warn(e)}return r}}
@@ -2412,12 +2414,12 @@ function holidayDress(H){if(!holOn()||!H||!H.G||(S&&S.mini))return;const g=new T
   caddieBanter=function(){const r=_cb.apply(this,arguments);try{if(r&&holOn()&&Math.random()<.35)return`<p class="banter">🎄 <b>${CADDIE}</b>, your caddie: “${pickL(HOLC)}”</p>`}catch(e){}return r}}
 /* ---------- Record Mode: a hard, fixed 9 holes on The Gauntlet (Tour difficulty, Sunday pins, fast greens, stronger wind),
    the same for everyone, ranked by Overtime Arcade username (lib/user.js) ---------- */
-const REC={course:'gauntlet',grip:1.0,galeP:0,gale:[16,22],range:[0,9],wind:.45,windMin:2,green:.57,fw:.86,slope:1.75,snap:.8,pe:1.7,putw:.005,tgap:8,trow2:.35,drv:1,carryMax:330,max:400};
+const REC={course:'gauntlet',grip:.8,galeP:0,gale:[16,22],range:[0,9],wind:.45,windMin:2,green:.52,fw:.86,slope:2.0,snap:.8,pe:1.9,putw:.005,tgap:8,trow2:.35,drv:1,carryMax:330,max:400};
 const OU=()=>window.OTUSER||null;
 const recDay=()=>'v95';
 {const _nr=newRound;newRound=function(mode,opts){if(mode!=='rec')return _nr.apply(this,arguments);
   const nm=cfg.names,df=cfg.diff;cfg.names=[nm[0]||'Blake Yoakam'];cfg.diff='tour';
-  try{_nr('rec',{course:REC.course,range:REC.range})}finally{cfg.names=nm;cfg.diff=df}try{S.recWater=0}catch(e){}}}
+  nightNext=1;try{_nr('rec',{course:REC.course,range:REC.range})}finally{cfg.names=nm;cfg.diff=df;nightNext=0}try{S.recWater=0;S.night=1;S.wx='night';S.evName='Record Mode'}catch(e){}}}
 {const _hf=holeFor;holeFor=function(){const H=_hf.apply(this,arguments);try{if(S&&S.mode==='rec'){H.name='Record Mode · '+COURSES[REC.course].name;
   /* extreme: smaller greens, narrower fairways (the canyon walls stay where they were), Sunday pins, strong wind */
   const G=H.G;G.rx*=REC.green;G.rz*=REC.green;G.sx=(G.sx||0)*REC.slope;G.sz=(G.sz||0)*REC.slope;const dw=H.fwW*(1-REC.fw)/2;H.fwW*=REC.fw;if(H.mtn){H.mtn=Object.assign({},H.mtn,{wo:(H.mtn.wo||16)+dw})}H._mg=null;
@@ -2454,7 +2456,7 @@ function recBest(){const O=OU(),u=O&&O.get();if(!u)return null;return O.local().
 function recFill(el,me,n,w){const O=OU();if(!el||!O)return;el.dataset.w=w||'all';O.rankings(w).then(v=>{if(el.dataset.w!==(w||'all'))return;if(!el.isConnected)return;el.innerHTML=v.rows.length?O.table(v.rows,me,n):'<p class="rk-empty">No scores yet. Be the first on the board!</p>';
   const lab=el.parentNode&&el.parentNode.querySelector('.rk-src');if(lab)lab.textContent='Everyone’s best scores, kept forever. '+(v.online?'Live.':v.offline?'Offline right now: showing scores from this device.':'Scores from this device.')})}
 function recBadges(){const O=OU();if(!O||!O.badges)return'';const B=O.badges();return`<div class="bdgs">${B.list.map(b=>{const on=B.have.includes(b.id);return`<span class="bdg${on?' on':''}" title="${esc(b.d)}">${b.i} ${esc(b.n)}${b.id==='bh'&&!on?` ${B.birdies}/9`:''}${on?' ✓':''}</span>`}).join('')}</div>`}
-function recRules(){return`The Gauntlet, a 9-hole course you only play here, every hole different (par ${(COURSES[REC.course].pars||[]).slice(REC.range[0],REC.range[1]).reduce((a,b)=>a+b,0)||36}) at its hardest: a tiny sweet spot, drives that carry up to 330 yards, then bounce and roll wherever the ground takes them, bending holes with a narrow fairway down the middle, water hugging both sides, pot bunkers in the drive zone and a few big trees in the way on every hole, a gallery that reacts to every shot, tiny, sloped, rock-hard, lightning-fast greens ringed with sand and backed by water on the longer holes, long par 3s, a light breeze, no tap-ins, and no putting help: no line, no target, no read. No simulating. A good round is around 15 over par, and a near-perfect one is around even. Hole in one on a par 3 here and it becomes a highlight everyone can watch. The holes, pins and wind are the same for everyone, every time, and the rankings are kept forever.`}
+function recRules(){return`Night golf under the lights at The Gauntlet, a 9-hole course you only play here, every hole different (par ${(COURSES[REC.course].pars||[]).slice(REC.range[0],REC.range[1]).reduce((a,b)=>a+b,0)||36}) at its hardest: a tiny sweet spot, drives that carry up to 330 yards, then bounce and roll wherever the ground takes them, bending holes with a narrow fairway down the middle, water hugging both sides, pot bunkers in the drive zone and a few big trees in the way on every hole, a gallery that reacts to every shot, tiny, sloped, rock-hard, lightning-fast greens ringed with sand and backed by water on the longer holes, long par 3s, a light breeze, no tap-ins, and no putting help: no line, no target, no read. No simulating. A good round is around 20 over par, and a near-perfect one is around even. Hole in one on a par 3 here and it becomes a highlight everyone can watch. The holes, pins and wind are the same for everyone, every time, and the rankings are kept forever.`}
 function recSignIn(msg){const O=OU(),L=O?O.list():[];
   showCard(`<h2>🏆 Record Mode</h2><p>Pick a username for the rankings. It’s how everyone sees your score.</p>
   <div class="row"><input id="recU" maxlength="16" placeholder="Your username" aria-label="Username" autocomplete="off" style="font:700 18px var(--body);padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:#0b0f11;color:var(--fg);min-width:0;flex:1 1 180px"><button class="go" type="button" data-a="recsign">Sign in</button></div>
