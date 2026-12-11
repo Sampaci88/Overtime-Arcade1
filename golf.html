@@ -406,6 +406,10 @@ COURSES.gauntlet={name:'The Gauntlet',recOnly:1,blurb:'Record Mode only: nine ho
 const GLEN={3:1.08,4:1.12,5:1.09};for(const h of COURSES.gauntlet.holes)h.L=Math.round(h.L*GLEN[h.p]);
 /* the fairway runs down the middle with water along both sides the whole way, and not a tree on the course */
 COURSES.gauntlet.trees=0;for(const h of COURSES.gauntlet.holes){h.rt=0;h.f=h.f.filter(F=>F[0]!=='w'&&F[0]!=='cr'&&!(F[0]==='gw'&&Math.abs(Math.abs(F[1])-180)<40));h.f=h.f.map(F=>F[0]==='gw'?[F[0],F[1],Math.max(F[2],2.7),F[3],F[4]]:F);if(h.mtn&&h.mtn.rav){h.mtn=Object.assign({},h.mtn);delete h.mtn.rav}const e=h.p===3?h.L-45:h.L-60;const wl=h.cx?9:6;h.f.unshift(['w',25,-wl,7,e-25],['w',25,wl,7,e-25]);if(h.mtn)h.mtn=Object.assign({},h.mtn,{wo:Math.max(h.mtn.wo||16,26)})}
+/* Version 98: harder without water in any fairway: the side water hugs the fairway, pot bunkers sit in the drive zone, greens are ringed with sand and backed by water */
+COURSES.gauntlet.holes.forEach((h,i)=>{const sg=i%2?1:-1;if(h.p===3)h.L=Math.min(300,Math.round(h.L*1.05));if(h.p===4)h.L=Math.min(600,Math.round(h.L*1.07));for(const F of h.f)if(F[0]==='w'&&F[1]===25)F[2]=Math.sign(F[2])*(h.cx?6:3.5);
+  if(h.p>=4){h.f.push(['bc',Math.min(h.L-170,345),4*sg,2.6,3.1],['bc',Math.min(h.L-150,382),-5*sg,2.6,3.1],['gb',180,2.6,2.1],['gw',0,2.9,11,6])}
+  h.f.push(['gb',145,3,2.2],['gb',-145,3,2.2],['gb',sg*75,2.4,2.6])});
 DESIGNS.gauntlet=COURSES.gauntlet.holes.map(h=>[h.p===3?'carry':h.dl?(h.dl[0]>0?'doglegL':'doglegR'):'straight',h.n]);
 DESIGNS.bay=COURSES.bay.holes.map(h=>[h.f.some(x=>x[0]==='oc'||x[0]==='og')?(h.p===3?'carry':'cliffL'):h.dl?(h.dl[0]>0?'doglegL':'doglegR'):'straight',h.n]);
 const parFor=(cid,i)=>{const C=COURSES[cid];return C&&C.pars?C.pars[i%18]:PARS[i%18]};
@@ -2007,7 +2011,7 @@ $('ovc').addEventListener('click',e=>{const b=e.target.closest('[data-a="simback
 
 
 /* ---------- updates: a small version tag, and a notice when the live site has a newer version ---------- */
-const BUILD='97-1798200000';
+const BUILD='98-1798300000';
 {const tag=document.createElement('span');tag.className='buildtag';tag.textContent='Version '+BUILD.split('-')[0];document.querySelector('.top a').after(tag);
   let shown=false;const check=()=>{if(shown||!navigator.onLine)return;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&m[1]!=='__BUILD__'){shown=true;if(onNewBuild(m[1]))return;const b=document.createElement('div');b.className='updbar';b.innerHTML=`<span>A new version of Pin High is ready.</span><button class="go" type="button">Update now</button>`;b.querySelector('button').onclick=()=>{location.reload()};document.body.append(b)}}).catch(()=>{})};
   setTimeout(check,4000);setInterval(check,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()})}
@@ -2408,7 +2412,7 @@ function holidayDress(H){if(!holOn()||!H||!H.G||(S&&S.mini))return;const g=new T
   caddieBanter=function(){const r=_cb.apply(this,arguments);try{if(r&&holOn()&&Math.random()<.35)return`<p class="banter">🎄 <b>${CADDIE}</b>, your caddie: “${pickL(HOLC)}”</p>`}catch(e){}return r}}
 /* ---------- Record Mode: a hard, fixed 9 holes on The Gauntlet (Tour difficulty, Sunday pins, fast greens, stronger wind),
    the same for everyone, ranked by Overtime Arcade username (lib/user.js) ---------- */
-const REC={course:'gauntlet',grip:1.4,galeP:.12,gale:[16,22],range:[0,9],wind:.9,windMin:6,green:.72,fw:.86,slope:1.35,snap:.8,pe:1.45,putw:.003,tgap:8,trow2:.35,drv:1,carryMax:385,max:400};
+const REC={course:'gauntlet',grip:1.0,galeP:0,gale:[16,22],range:[0,9],wind:.45,windMin:2,green:.57,fw:.86,slope:1.75,snap:.8,pe:1.7,putw:.005,tgap:8,trow2:.35,drv:1,carryMax:385,max:400};
 const OU=()=>window.OTUSER||null;
 const recDay=()=>'v95';
 {const _nr=newRound;newRound=function(mode,opts){if(mode!=='rec')return _nr.apply(this,arguments);
@@ -2452,7 +2456,7 @@ function recBest(){const O=OU(),u=O&&O.get();if(!u)return null;return O.local().
 function recFill(el,me,n,w){const O=OU();if(!el||!O)return;el.dataset.w=w||'all';O.rankings(w).then(v=>{if(el.dataset.w!==(w||'all'))return;if(!el.isConnected)return;el.innerHTML=v.rows.length?O.table(v.rows,me,n):'<p class="rk-empty">No scores yet. Be the first on the board!</p>';
   const lab=el.parentNode&&el.parentNode.querySelector('.rk-src');if(lab)lab.textContent='Everyone’s best scores, kept forever. '+(v.online?'Live.':v.offline?'Offline right now: showing scores from this device.':'Scores from this device.')})}
 function recBadges(){const O=OU();if(!O||!O.badges)return'';const B=O.badges();return`<div class="bdgs">${B.list.map(b=>{const on=B.have.includes(b.id);return`<span class="bdg${on?' on':''}" title="${esc(b.d)}">${b.i} ${esc(b.n)}${b.id==='bh'&&!on?` ${B.birdies}/9`:''}${on?' ✓':''}</span>`}).join('')}</div>`}
-function recRules(){return`The Gauntlet, a 9-hole course you only play here, every hole different (par ${(COURSES[REC.course].pars||[]).slice(REC.range[0],REC.range[1]).reduce((a,b)=>a+b,0)||36}) at its hardest: a tiny sweet spot, drives that top out at 400 yards, bending holes with a narrow fairway down the middle, water down both sides and a few big trees in the way on every hole, a gallery that reacts to every shot, Sunday pins on small, sloped, rock-hard, lightning-fast greens, long par 3s, wind that moves your putts (and some holes blow harder), no tap-ins, and no putting help: no line, no target, no read. No simulating. A good round is around 7 over par, and a near-perfect one is around even. The holes, pins and wind are the same for everyone, every time, and the rankings are kept forever.`}
+function recRules(){return`The Gauntlet, a 9-hole course you only play here, every hole different (par ${(COURSES[REC.course].pars||[]).slice(REC.range[0],REC.range[1]).reduce((a,b)=>a+b,0)||36}) at its hardest: a tiny sweet spot, drives that top out at 400 yards, bending holes with a narrow fairway down the middle, water hugging both sides, pot bunkers in the drive zone and a few big trees in the way on every hole, a gallery that reacts to every shot, tiny, sloped, rock-hard, lightning-fast greens ringed with sand and backed by water on the longer holes, long par 3s, a light breeze, no tap-ins, and no putting help: no line, no target, no read. No simulating. A good round is around 15 over par, and a near-perfect one is around even. Hole in one on a par 3 here and it becomes a highlight everyone can watch. The holes, pins and wind are the same for everyone, every time, and the rankings are kept forever.`}
 function recSignIn(msg){const O=OU(),L=O?O.list():[];
   showCard(`<h2>🏆 Record Mode</h2><p>Pick a username for the rankings. It’s how everyone sees your score.</p>
   <div class="row"><input id="recU" maxlength="16" placeholder="Your username" aria-label="Username" autocomplete="off" style="font:700 18px var(--body);padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:#0b0f11;color:var(--fg);min-width:0;flex:1 1 180px"><button class="go" type="button" data-a="recsign">Sign in</button></div>
@@ -2464,7 +2468,7 @@ function recIntro(){const O=OU();if(!O){showCard('<h2>Record Mode</h2><p>Record 
   showCard(`<h2>🏆 Record Mode</h2><p>Signed in as <b style="color:var(--led)">${esc(u)}</b> · <button class="lnk" type="button" data-a="recswitch">Switch user</button></p><p>${recRules()}</p>
   <p class="bigt">${b?`Your record: ${O.toPar(b.s)} (${b.t})`:'No record yet'}</p>
   <div class="row"><button class="go" type="button" data-a="recplay">Start Record Mode</button><button class="btn" type="button" data-a="menu">Menu</button></div>
-  <h3>Badges</h3>${recBadges()}<h3>Rankings</h3><p class="rk-src" style="color:var(--muted);margin:0 0 6px">Loading…</p><div id="recBoard"></div>`);recFill($('recBoard'),u,25)}
+  <h3>Badges</h3>${recBadges()}<h3>⛳ Hole-in-one highlights</h3><div id="recAces"><p style="margin:0;color:var(--muted)">Loading…</p></div><h3>Rankings</h3><p class="rk-src" style="color:var(--muted);margin:0 0 6px">Loading…</p><div id="recBoard"></div>`);recFill($('recBoard'),u,25);try{recAcesFill()}catch(e){}}
 $('ovc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,O=OU();
   if(b.dataset.recu){e.stopPropagation();if(O&&O.set(b.dataset.recu))recIntro();return}
   if(a==='recgo'){e.stopPropagation();audio();recIntro();return}
@@ -2525,28 +2529,59 @@ html.touch .reclive .rw,html.touch .reclive b{display:none}html.touch .reclive{m
 .bdgs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}.bdg{font:700 14px var(--body);padding:5px 10px;border-radius:999px;border:1px dashed rgba(255,255,255,.3);color:var(--muted)}.bdg.on{border:1px solid var(--led);color:var(--fg);background:rgba(255,200,40,.12)}</style>`);
 const ordn=n=>n+((n%10===1&&n%100!==11)?'st':(n%10===2&&n%100!==12)?'nd':(n%10===3&&n%100!==13)?'rd':'th');
 function recLiveUpd(){let el=$('recLive');if(!el){const tr=document.querySelector('.hud .tr');if(!tr)return;tr.insertAdjacentHTML('beforeend','<div class="reclive" id="recLive" hidden></div>');el=$('recLive')}
-  if(!S||S.mode!=='rec'){el.hidden=true;return}const O=OU();if(!O)return;const p=S.players[0],thru=Object.keys(p.card).length,cs=thru?p.total-parThru(p):0,u=(O.get()||'').toLowerCase();
-  O.rankings().then(v=>{if(!S||S.mode!=='rec')return;const rows=v.rows.filter(r=>r.u.toLowerCase()!==u),ahead=rows.filter(r=>r.s<cs).length,tie=rows.some(r=>r.s===cs),pos=tie?'T'+(ahead+1):ordn(ahead+1);
+  if(!S||S.mode!=='rec'||S.watch){el.hidden=true;return}const O=OU();if(!O)return;const p=S.players[0],thru=Object.keys(p.card).length,cs=thru?p.total-parThru(p):0,u=(O.get()||'').toLowerCase();
+  O.rankings().then(v=>{if(!S||S.mode!=='rec'||S.watch)return;const rows=v.rows.filter(r=>r.u.toLowerCase()!==u),ahead=rows.filter(r=>r.s<cs).length,tie=rows.some(r=>r.s===cs),pos=tie?'T'+(ahead+1):ordn(ahead+1);
     el.innerHTML=`<b>RANKINGS · LIVE</b>${rows.slice(0,3).map(r=>`<span class="rw"><span>${O.rank(rows,r)}. ${esc(r.u)}</span><i>${O.toPar(r.s)}</i></span>`).join('')}<span class="me">${rows.length?(ahead===0&&!tie?'You’d be 1st':`You’d be ${pos}`):'You’d be 1st'} · ${O.toPar(cs)}${thru?` thru ${thru}`:''}</span>`;el.hidden=false})}
 {const _sh=startHole;startHole=function(){const r=_sh.apply(this,arguments);try{recLiveUpd()}catch(e){}return r}}
 {const _m=menu;menu=function(){const r=_m.apply(this,arguments);try{const el=$('recLive');if(el)el.hidden=true}catch(e){}return r}}
 {const _eh=endHole;endHole=function(){const i=S&&S.hole;const r=_eh.apply(this,arguments);try{if(S&&S.mode==='rec'){const p=S.players[0],v=p.card[i],O=OU();
     if(O&&O.award&&v!=null&&v-HOLE.par<=-1){const got=O.award({birdie:i}),B=O.badges();setTimeout(()=>{try{if(got.length)celebrate('New badge',got.map(b=>b.i+' '+b.n).join(' · '));else note('🐦 Birdie Hunter',`${B.birdies} of 9 holes birdied`,2.2)}catch(e){}},2600)}
+    S.recSent=S.recSent||{};if(O&&O.statPush&&v!=null&&!S.recSent[i]&&!S.watch){S.recSent[i]=1;O.statPush(i,v-HOLE.par,(S.recWH||{})[i]||0,v)}
     recLiveUpd()}}catch(e){}return r}}
-{const _sr3=shotReport;shotReport=function(why){try{if(S&&S.mode==='rec'&&why==='water')S.recWater=(S.recWater||0)+1}catch(e){}return _sr3.apply(this,arguments)}}
-function recTVBoard(H){const tex=canvasTex(512,300,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#123a24');g.addColorStop(1,'#0a2115');x.fillStyle=g;x.fillRect(0,0,w,h);
+{const _sr3=shotReport;shotReport=function(why){try{if(S&&S.mode==='rec'&&why==='water'){S.recWater=(S.recWater||0)+1;S.recWH=S.recWH||{};S.recWH[S.hole]=(S.recWH[S.hole]||0)+1}}catch(e){}return _sr3.apply(this,arguments)}}
+function recTVBoard(H){const draw=(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#123a24');g.addColorStop(1,'#0a2115');x.fillStyle=g;x.fillRect(0,0,w,h);
     x.fillStyle='#c8202f';x.fillRect(0,0,w,40);x.fillStyle='#fff';x.font='800 22px "Work Sans",sans-serif';x.textAlign='left';x.fillText('THE GAUNTLET · RECORD MODE',16,28);
-    x.font='900 92px "Big Shoulders Display",Impact,sans-serif';x.fillText(String(H.i+1),22,140);x.font='900 30px "Big Shoulders Display",Impact,sans-serif';x.fillText('HOLE',24,62+8);
+    x.font='900 92px "Big Shoulders Display",Impact,sans-serif';x.fillText(String(H.i+1),22,152);x.font='900 30px "Big Shoulders Display",Impact,sans-serif';x.fillText('HOLE',24,62+8);
     x.font='italic 800 26px "Work Sans",sans-serif';x.fillStyle='#ffd34d';x.fillText(H.hname.toUpperCase(),22,186);x.fillStyle='#fff';x.font='800 30px "Work Sans",sans-serif';x.fillText(`PAR ${H.par}`,22,230);x.fillText(`${Math.round(H.gEnd)} YDS`,22,268);
     let x0=1e9,x1=-1e9,z1=0;for(const q of H.CL){x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);z1=Math.max(z1,q.z)}const bx=290,by=52,bw=200,bh=232,sc=Math.min(bw/Math.max(60,x1-x0+60),bh/(z1+30));
     const pts=H.CL.slice(0,65).map(q=>[bx+bw/2-(q.x-(x0+x1)/2)*sc,by+bh-8-q.z*sc]);x.lineCap='round';x.lineJoin='round';
     for(const[c,wd]of[['#2f86c9',Math.max(14,H.fwW*sc*1.9)],['#3f8a36',Math.max(9,H.fwW*sc*1.2)],['#79c95a',Math.max(5,H.fwW*sc*.75)]]){x.strokeStyle=c;x.lineWidth=wd;x.beginPath();pts.forEach((q,k)=>k?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.stroke()}
-    const e=pts[pts.length-1];x.fillStyle='#a9ef86';x.beginPath();x.arc(e[0],e[1],9,0,7);x.fill();x.fillStyle='#c8202f';x.fillRect(e[0]-1,e[1]-20,3,20);x.fillRect(e[0]+2,e[1]-20,9,6);x.fillStyle='#fff';x.beginPath();x.arc(pts[0][0],pts[0][1],5,0,7);x.fill()});
+    const e=pts[pts.length-1];x.fillStyle='#a9ef86';x.beginPath();x.arc(e[0],e[1],9,0,7);x.fill();x.fillStyle='#c8202f';x.fillRect(e[0]-1,e[1]-20,3,20);x.fillRect(e[0]+2,e[1]-20,9,6);x.fillStyle='#fff';x.beginPath();x.arc(pts[0][0],pts[0][1],5,0,7);x.fill();
+    // everyone's numbers on this hole
+    const st=RSTAT&&RSTAT[H.i],ac=RACES.filter(a=>a.h===H.i);x.fillStyle='#08170e';x.fillRect(0,296,w,h-296);x.fillStyle='#c8202f';x.fillRect(0,296,w,3);
+    x.textAlign='left';x.fillStyle='#ffd34d';x.font='800 15px "Work Sans",sans-serif';x.fillText('EVERYONE ON THIS HOLE',16,322);x.fillStyle='#fff';x.font='800 23px "Work Sans",sans-serif';
+    if(st&&st.n){const a=st.avg;x.fillText(`AVG ${(H.par+a).toFixed(2)} (${a>=0?'+':''}${a.toFixed(2)})  ·  ${st.water} IN WATER  ·  ${st.n} PLAYED`,16,354)}else x.fillText(RSTAT?'NO SCORES YET. BE THE FIRST.':'LOADING…',16,354);
+    x.font='800 19px "Work Sans",sans-serif';x.fillStyle=ac.length?'#ffd34d':'#9fb3a5';x.fillText(ac.length?`⛳ ACE${ac.length>1?'S':''}: ${[...new Set(ac.map(a=>a.u))].slice(0,3).join(', ')}`:(H.par===3?'NO ACES HERE YET':''),16,386)};
+  const tex=canvasTex(512,400,draw);H._tvDraw=()=>{try{const c=tex.image;draw(c.getContext('2d'),c.width,c.height);tex.needsUpdate=true}catch(e){}};
   const q=ptAt(H.CL,H.acc,46),off=Math.min(H.fwW/2+2,19),bxp=q.x+q.nx*off,bz=q.z+q.nz*off,grp=new T3.Group(),y=hAt(bxp,bz);grp.position.set(bxp,y,bz);grp.rotation.y=Math.atan2(0-bxp,-12-bz);
-  const bd=new T3.Mesh(new T3.PlaneGeometry(8.5,5),new T3.MeshBasicMaterial({map:tex}));bd.position.set(0,4.4,.02);grp.add(bd);
-  const fr=new T3.Mesh(new T3.BoxGeometry(8.9,5.4,.25),new T3.MeshLambertMaterial({color:0x1d2126}));fr.position.set(0,4.4,-.14);grp.add(fr);
-  for(const sx of[-3.4,3.4]){const po=new T3.Mesh(new T3.BoxGeometry(.3,1.9,.3),new T3.MeshLambertMaterial({color:0x2a2e33}));po.position.set(sx,.95,-.14);grp.add(po)}world.add(grp)}
+  const bd=new T3.Mesh(new T3.PlaneGeometry(8.5,6.64),new T3.MeshBasicMaterial({map:tex}));bd.position.set(0,5.1,.02);grp.add(bd);
+  const fr=new T3.Mesh(new T3.BoxGeometry(8.9,7.04,.25),new T3.MeshLambertMaterial({color:0x1d2126}));fr.position.set(0,5.1,-.14);grp.add(fr);
+  for(const sx of[-3.4,3.4]){const po=new T3.Mesh(new T3.BoxGeometry(.3,2.2,.3),new T3.MeshLambertMaterial({color:0x2a2e33}));po.position.set(sx,1.1,-.14);grp.add(po)}world.add(grp)}
 {const _bh=buildHole;buildHole=function(H){const r=_bh.apply(this,arguments);try{if(S&&S.mode==='rec'&&H&&H.par&&H.CL)recTVBoard(H)}catch(e){}return r}}
+/* ---------- everyone's hole stats on the tee boards, a slim chance of an ace, and Record Mode ace highlights ---------- */
+let RSTAT=null,RACES=[];
+function recLoadShared(){const O=OU();if(!O||!O.holeStats)return;O.holeStats().then(v=>{if(v)RSTAT=v;else if(!RSTAT)RSTAT={};recTVRefresh()});O.aces().then(v=>{RACES=v||[];recTVRefresh()})}
+function recTVRefresh(){try{if(HOLE&&HOLE._tvDraw)HOLE._tvDraw()}catch(e){}}
+{const _sh=startHole;startHole=function(){const r=_sh.apply(this,arguments);try{if(S&&S.mode==='rec')recLoadShared()}catch(e){}return r}}
+/* a tee shot on a par 3 that rolls right over the cup at a gentle pace has a small chance to drop: rare, but it happens */
+const ACE_R=.45,ACE_V=4.5,ACE_P=.035;
+{const _f=fire;fire=function(){const r=_f.apply(this,arguments);try{const p=cur();if(S&&S.ball&&HOLE&&HOLE.par===3&&p&&p.strokes===1&&S.shotClub!==PUTTER)S.ball.ace=1}catch(e){}return r}}
+{const _sb=stepBall;stepBall=function(dt){const B=S&&S.ball;if(B&&B.ace&&B.roll&&HOLE){const sf=surfAt(B.x,B.z);if(sf==='G'||sf==='X'){const mx=HOLE.pin.x-B.x,mz=HOLE.pin.z-B.z,md=hyp(mx,mz),ms=hyp(B.vx,B.vz);
+  if(md<ACE_R&&ms<ACE_V&&ms>.01&&B.ace===1){B.ace=Math.random()<ACE_P?2:0}
+  if(B.ace===2&&md<ACE_R+.2&&ms>.01){if(md<.07){B.x=HOLE.pin.x;B.z=HOLE.pin.z;return endBall('holed')}const tw=Math.min(1,6*dt*(1-md/ACE_R)),ux=mx/md*ms,uz=mz/md*ms;B.vx+=(ux-B.vx)*tw;B.vz+=(uz-B.vz)*tw}}}return _sb.apply(this,arguments)}}
+/* an ace in Record Mode becomes a highlight everyone can watch */
+{const _sr=shotReport;shotReport=function(why){const p=S&&cur(),h=S&&S.hole,cl=S&&S.shotClub,st=S&&S.shotStart;const r=_sr.apply(this,arguments);
+  try{if(S&&S.mode==='rec'&&!S.watch&&why==='holed'&&p&&p.strokes===1&&S.lastRec&&S.lastRec.rec&&S.lastRec.rec.length>=6&&st){const R=S.lastRec.rec,k=Math.max(1,Math.ceil(R.length/300)),q=v=>Math.round(v*100)/100,pts=[];
+      for(let i=0;i<R.length;i+=k)pts.push(R[i].map(q));if((R.length-1)%k)pts.push(R[R.length-1].map(q));
+      const a={h,n:HOLE.hname||'',y:Math.round(hyp(HOLE.pin.x-st.x,HOLE.pin.z-st.z)),c:CLUBS[cl]?CLUBS[cl][0]:'',r:pts},O=OU();
+      const done=ok=>setTimeout(()=>{try{celebrate('⛳ Hole in one!',ok?'It’s now a Record Mode highlight. Everyone can watch it.':'Sign in to save it as a highlight everyone can watch.')}catch(e){}},2600);
+      if(O&&O.acePost&&O.get())O.acePost(a).then(ok=>{done(ok);recLoadShared()});else done(false)}}catch(e){}return r}}
+function recWatch(a){if(!a||!Array.isArray(a.r))return;const back=$('ovc').innerHTML;newRound('rec');S.watch=1;S.hole=a.h;const H=holeFor(),r=a.r,ci=CLUBS.findIndex(c=>c[0]===a.c);
+  S.hl=[{H,hole:a.h,rec:r,club:ci<0?0:ci,start:{x:r[0][0],y:r[0][1],z:r[0][2]},why:'holed',lab:`${a.u} · hole in one · ${a.y} yds`}];playReel();if(S.reel)S.reel.card=back;try{const el=$('recLive');if(el)el.hidden=true}catch(e){}}
+function recAcesHTML(list){return list.length?list.slice(0,8).map((a,i)=>`<div class="acerow"><span>⛳ <b>${esc(a.u)}</b> aced hole ${a.h+1}${a.n?', '+esc(a.n):''} · ${Math.round(+a.y)||'?'} yds${a.c?' · '+esc(a.c):''} · ${esc(a.d||'')}</span><button class="btn" type="button" data-a="recace" data-i="${i}">Watch</button></div>`).join(''):'<p style="margin:0;color:var(--muted)">No aces yet. Make one on a par 3 here and it becomes a highlight everyone can watch.</p>'}
+function recAcesFill(){const el=$('recAces'),O=OU();if(!el||!O||!O.aces)return;O.aces().then(v=>{RACES=v||[];const e2=$('recAces');if(e2)e2.innerHTML=recAcesHTML(RACES)})}
+$('ovc').addEventListener('click',e=>{const b=e.target.closest('button[data-a="recace"]');if(!b)return;e.stopPropagation();e.preventDefault();recWatch(RACES[+b.dataset.i])},true);
+document.head.insertAdjacentHTML('beforeend','<style>.acerow{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:6px 10px;border-radius:8px;background:#0b0f11;border:1px solid var(--line);margin:0 0 4px}.acerow .btn{padding:5px 12px;font-size:14px}</style>');
 window.__golf={swingPose,customHole,playReel,cardPicture,get BSPEC(){return BSPEC},set BSPEC(v){BSPEC=v},P3POOL,get aceMode(){return aceMode},lieCond,EVENTS,endHoleT:()=>endHole(),get ST(){return ST},get CU(){return CU},set CU(v){CU=v},RIVALS,caddieTalk,rangeHole,applyWx,WX,say,crowd,get rainOn(){return rain.m.visible},readPutt,cam,golfer,ballMesh,scene,endRound,careerScreen,puttEff,puttScale,aimTarget,startReplay,get CAR(){return CAR},get shape(){return shape},set shape(v){shape=v},get S(){return S},get HOLE(){return HOLE},swingPress,keys,CLUBS,V0,hAt,surfAt,makeHole,buildHole,newRound,get club(){return club},set club(v){club=v},get aim(){return aim},set aim(v){aim=v},get meter(){return meter},fire,pinDist,stepBall};
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 lin(scene);menu();requestAnimationFrame(frame);
