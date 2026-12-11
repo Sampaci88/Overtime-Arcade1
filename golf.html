@@ -911,12 +911,12 @@ function stepBall(dt){const B=S.ball,H=HOLE;if(!B)return;
     if(B.y<=g){B.y=g;const s=surfAt(B.x,B.z);if(!B.carry){B.carry=hyp(B.x-S.shotStart.x,B.z-S.shotStart.z);B.land={x:B.x,z:B.z,vy:B.vy};if((s==='G'||s==='X')&&B.spk>1.38&&!B.trees){const h=hyp(B.vx,B.vz)||1;B.zip=Math.min(2.3,(B.spk-1.38)*.26*hyp(B.vx,B.vy,B.vz));B.zdx=B.vx/h;B.zdz=B.vz/h}if(B.aimDir!=null&&B.trees===0){const ux=Math.sin(B.aimDir),uz=Math.cos(B.aimDir),along=B.vx*ux+B.vz*uz,lat=B.vx*uz-B.vz*ux,k=.35;B.vx=ux*along+uz*lat*k;B.vz=uz*along-ux*lat*k}const vh=hyp(B.vx,B.vz)||1;if(s==='B')burst(B.x,g,B.z,'sand',16,B.vx/vh,B.vz/vh,.7);else if(s==='W')burst(B.x,g,B.z,'water',36,0,0,1);else if(s!=='G')burst(B.x,g,B.z,'dust',5,B.vx/vh,B.vz/vh,.4)}
       if(s==='W'){return endBall('water')}if(s==='O'){return endBall('ob')}
       const P=SURF[s],gr=fairGrad(B.x,B.z,s),nl=hyp(gr.x,1,gr.z),nx=-gr.x/nl,ny=1/nl,nz=-gr.z/nl,vn=B.vx*nx+B.vy*ny+B.vz*nz;
-      let tx=B.vx-vn*nx,ty=B.vy-vn*ny,tz=B.vz-vn*nz;let slide=P.slide;if(s==='G'||s==='X')slide*=B.spk!=null?clamp(1.05-(B.spk-.9)*1.5,.08,1.15):clamp(1-1.1*(B.sp-.5),.1,1.2);if(B.spinAdj>0)slide=Math.min(1,slide+.12);if(B.runMu&&(s==='F'||s==='T'))slide=Math.min(.9,slide*(1+(1-B.runMu)*RUNK));
+      let tx=B.vx-vn*nx,ty=B.vy-vn*ny,tz=B.vz-vn*nz;let slide=P.slide;if(s==='G'||s==='X')slide*=B.spk!=null?clamp(1.05-(B.spk-.9)*1.5,.08,1.15):clamp(1-1.1*(B.sp-.5),.1,1.2);if(B.spinAdj>0)slide=Math.min(1,slide+.12);if(B.runSl&&(s==='F'||s==='T'))slide=Math.min(.9,slide*(1+(1-B.runSl)*RUNK));
       // hole it on the fly
       if(hyp(B.x-H.pin.x,B.z-H.pin.z)<.13&&-vn<16){return endBall('holed')}
       if(s==='B'){sfx.sand()}
-      tx*=slide;ty*=slide;tz*=slide;const bounce=-vn*P.rest;
-      if(bounce<1.4){B.roll=true;B.vx=tx;B.vz=tz;B.vy=0;if(B.zip>0&&(s==='G'||s==='X')){B.vx=-B.zdx*B.zip;B.vz=-B.zdz*B.zip;if(B.zip>.9)note('','It spins back!',1.3);B.zip=0}}else{B.vx=tx+nx*bounce;B.vy=ty+ny*bounce;B.vz=tz+nz*bounce;B.y=g+.01;B.sp*=.5;B.side*=.3}}
+      tx*=slide;ty*=slide;tz*=slide;const bounce=-vn*P.rest*(B.ctl?.6:1),kick=B.ctl?.3:1;
+      if(bounce<1.4){B.roll=true;B.vx=tx;B.vz=tz;B.vy=0;if(B.zip>0&&(s==='G'||s==='X')){B.vx=-B.zdx*B.zip;B.vz=-B.zdz*B.zip;if(B.zip>.9)note('','It spins back!',1.3);B.zip=0}}else{B.vx=tx+nx*bounce*kick;B.vy=ty+ny*bounce;B.vz=tz+nz*bounce*kick;B.y=g+.01;B.sp*=.5;B.side*=.3}}
     return}
   // rolling along the ground
   const s=surfAt(B.x,B.z);if(s==='W')return endBall('water');if(s==='O')return endBall('ob');
@@ -2011,7 +2011,7 @@ $('ovc').addEventListener('click',e=>{const b=e.target.closest('[data-a="simback
 
 
 /* ---------- updates: a small version tag, and a notice when the live site has a newer version ---------- */
-const BUILD='100-1798500000';
+const BUILD='101-1798600000';
 {const tag=document.createElement('span');tag.className='buildtag';tag.textContent='Version '+BUILD.split('-')[0];document.querySelector('.top a').after(tag);
   let shown=false;const check=()=>{if(shown||!navigator.onLine)return;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&m[1]!=='__BUILD__'){shown=true;if(onNewBuild(m[1]))return;const b=document.createElement('div');b.className='updbar';b.innerHTML=`<span>A new version of Pin High is ready.</span><button class="go" type="button">Update now</button>`;b.querySelector('button').onclick=()=>{location.reload()};document.body.append(b)}}).catch(()=>{})};
   setTimeout(check,4000);setInterval(check,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()})}
@@ -2412,7 +2412,7 @@ function holidayDress(H){if(!holOn()||!H||!H.G||(S&&S.mini))return;const g=new T
   caddieBanter=function(){const r=_cb.apply(this,arguments);try{if(r&&holOn()&&Math.random()<.35)return`<p class="banter">🎄 <b>${CADDIE}</b>, your caddie: “${pickL(HOLC)}”</p>`}catch(e){}return r}}
 /* ---------- Record Mode: a hard, fixed 9 holes on The Gauntlet (Tour difficulty, Sunday pins, fast greens, stronger wind),
    the same for everyone, ranked by Overtime Arcade username (lib/user.js) ---------- */
-const REC={course:'gauntlet',grip:1.0,galeP:0,gale:[16,22],range:[0,9],wind:.45,windMin:2,green:.57,fw:.86,slope:1.75,snap:.8,pe:1.7,putw:.005,tgap:8,trow2:.35,drv:1,carryMax:385,max:400};
+const REC={course:'gauntlet',grip:1.0,galeP:0,gale:[16,22],range:[0,9],wind:.45,windMin:2,green:.57,fw:.86,slope:1.75,snap:.8,pe:1.7,putw:.005,tgap:8,trow2:.35,drv:1,carryMax:330,max:400};
 const OU=()=>window.OTUSER||null;
 const recDay=()=>'v95';
 {const _nr=newRound;newRound=function(mode,opts){if(mode!=='rec')return _nr.apply(this,arguments);
@@ -2435,8 +2435,8 @@ const recDay=()=>'v95';
     if(ok)H.pin=ok}
   const wr=rng(hashStr('recwind:'+day+':'+H.i));H.wind={s:Math.max(REC.windMin,Math.round(((H.wind&&H.wind.s)||0)*REC.wind*(.6+wr()*.8))),a:wr()*6.283};
   if(wr()<REC.galeP){H.wind={s:Math.round(REC.gale[0]+wr()*(REC.gale[1]-REC.gale[0])),a:wr()*6.283};H.gale=1;const ws=H.wind.s;setTimeout(()=>{try{note('','💨 Strong wind on this hole: '+ws+' mph',3)}catch(e){}},1800)}}}catch(e){}return H}}
-/* Blake's drives: the carry is held to 385 yards everywhere but the Long Drive contest, Record Mode included. The bounce and roll are never stopped, so a drive can run past 400. */
-const BLAKE={carryMax:385,max:400};
+/* Blake's drives: the carry is held to 330 yards everywhere but the Long Drive contest, Record Mode included. The bounce and roll are never stopped, so a drive can run past 400. */
+const BLAKE={carryMax:330,max:400};
 const capOn=()=>S&&club!==PUTTER&&(S.mode==='rec'||(S.mode!=='ld'&&mine()));
 {const _lb=launchBall;launchBall=function(pw,e){const R=_lb.apply(this,arguments);try{if(capOn()&&R&&R.vx!=null){const sc=f=>{R.vx*=f;R.vy*=f;R.vz*=f;R.v0*=f},rec=S.mode==='rec',cm=rec?REC.carryMax:BLAKE.carryMax;
   if(rec&&club<=2)sc(REC.drv);for(let k=0;k<6;k++){const L=predictLand(R),c=hyp(L.x-R.x,L.z-R.z);if(c<=cm)break;sc(Math.pow(cm/c,.8)*.995)}}}catch(err){}return R}}
@@ -2454,7 +2454,7 @@ function recBest(){const O=OU(),u=O&&O.get();if(!u)return null;return O.local().
 function recFill(el,me,n,w){const O=OU();if(!el||!O)return;el.dataset.w=w||'all';O.rankings(w).then(v=>{if(el.dataset.w!==(w||'all'))return;if(!el.isConnected)return;el.innerHTML=v.rows.length?O.table(v.rows,me,n):'<p class="rk-empty">No scores yet. Be the first on the board!</p>';
   const lab=el.parentNode&&el.parentNode.querySelector('.rk-src');if(lab)lab.textContent='Everyone’s best scores, kept forever. '+(v.online?'Live.':v.offline?'Offline right now: showing scores from this device.':'Scores from this device.')})}
 function recBadges(){const O=OU();if(!O||!O.badges)return'';const B=O.badges();return`<div class="bdgs">${B.list.map(b=>{const on=B.have.includes(b.id);return`<span class="bdg${on?' on':''}" title="${esc(b.d)}">${b.i} ${esc(b.n)}${b.id==='bh'&&!on?` ${B.birdies}/9`:''}${on?' ✓':''}</span>`}).join('')}</div>`}
-function recRules(){return`The Gauntlet, a 9-hole course you only play here, every hole different (par ${(COURSES[REC.course].pars||[]).slice(REC.range[0],REC.range[1]).reduce((a,b)=>a+b,0)||36}) at its hardest: a tiny sweet spot, drives that carry up to 385 yards and can bounce and roll past 400, bending holes with a narrow fairway down the middle, water hugging both sides, pot bunkers in the drive zone and a few big trees in the way on every hole, a gallery that reacts to every shot, tiny, sloped, rock-hard, lightning-fast greens ringed with sand and backed by water on the longer holes, long par 3s, a light breeze, no tap-ins, and no putting help: no line, no target, no read. No simulating. A good round is around 15 over par, and a near-perfect one is around even. Hole in one on a par 3 here and it becomes a highlight everyone can watch. The holes, pins and wind are the same for everyone, every time, and the rankings are kept forever.`}
+function recRules(){return`The Gauntlet, a 9-hole course you only play here, every hole different (par ${(COURSES[REC.course].pars||[]).slice(REC.range[0],REC.range[1]).reduce((a,b)=>a+b,0)||36}) at its hardest: a tiny sweet spot, drives that carry up to 330 yards, then bounce and roll wherever the ground takes them, bending holes with a narrow fairway down the middle, water hugging both sides, pot bunkers in the drive zone and a few big trees in the way on every hole, a gallery that reacts to every shot, tiny, sloped, rock-hard, lightning-fast greens ringed with sand and backed by water on the longer holes, long par 3s, a light breeze, no tap-ins, and no putting help: no line, no target, no read. No simulating. A good round is around 15 over par, and a near-perfect one is around even. Hole in one on a par 3 here and it becomes a highlight everyone can watch. The holes, pins and wind are the same for everyone, every time, and the rankings are kept forever.`}
 function recSignIn(msg){const O=OU(),L=O?O.list():[];
   showCard(`<h2>🏆 Record Mode</h2><p>Pick a username for the rankings. It’s how everyone sees your score.</p>
   <div class="row"><input id="recU" maxlength="16" placeholder="Your username" aria-label="Username" autocomplete="off" style="font:700 18px var(--body);padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:#0b0f11;color:var(--fg);min-width:0;flex:1 1 180px"><button class="go" type="button" data-a="recsign">Sign in</button></div>
@@ -2582,7 +2582,7 @@ $('ovc').addEventListener('click',e=>{const b=e.target.closest('button[data-a="r
 document.head.insertAdjacentHTML('beforeend','<style>.acerow{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:6px 10px;border-radius:8px;background:#0b0f11;border:1px solid var(--line);margin:0 0 4px}.acerow .btn{padding:5px 12px;font-size:14px}</style>');
 /* ---------- normal full shots run out on the fairway: drives roll about 40 yards, irons 15 to 25 (not with backspin or the Approach, Backspin, Flop or Stinger shots; topspin runs even farther) ---------- */
 const RUNMU=[.43,.63,.66,.69,.73,.77,.8,.84,.88,.92],RUNK=1.2;
-{const _lb=launchBall;launchBall=function(pw,e){const chip=!chipRaw&&chipLive();const B=_lb.apply(this,arguments);try{const st=STYPES[stype][0];if(B&&!chip&&club!==PUTTER&&spin>=0&&RUNMU[club]&&!['approach','spinner','flop','stinger'].includes(st))B.runMu=spin>0?1-(1-RUNMU[club])*.4:RUNMU[club]}catch(x){}return B}}
+{const _lb=launchBall;launchBall=function(pw,e){const chip=!chipRaw&&chipLive();const B=_lb.apply(this,arguments);try{if(B&&club>=3&&club!==PUTTER)B.ctl=1;const st=STYPES[stype][0];if(B&&!chip&&club!==PUTTER&&spin>=0&&RUNMU[club]&&!['approach','spinner','flop','stinger'].includes(st)){const k=spin>0?1-(1-RUNMU[club])*.4:RUNMU[club];B.runSl=k;if(club<=2)B.runMu=k}}catch(x){}return B}}
 window.__golf={swingPose,customHole,playReel,cardPicture,get BSPEC(){return BSPEC},set BSPEC(v){BSPEC=v},P3POOL,get aceMode(){return aceMode},lieCond,EVENTS,endHoleT:()=>endHole(),get ST(){return ST},get CU(){return CU},set CU(v){CU=v},RIVALS,caddieTalk,rangeHole,applyWx,WX,say,crowd,get rainOn(){return rain.m.visible},readPutt,cam,golfer,ballMesh,scene,endRound,careerScreen,puttEff,puttScale,aimTarget,startReplay,get CAR(){return CAR},get shape(){return shape},set shape(v){shape=v},get S(){return S},get HOLE(){return HOLE},swingPress,keys,CLUBS,V0,hAt,surfAt,makeHole,buildHole,newRound,get club(){return club},set club(v){club=v},get aim(){return aim},set aim(v){aim=v},get meter(){return meter},fire,pinDist,stepBall};
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 lin(scene);menu();requestAnimationFrame(frame);
