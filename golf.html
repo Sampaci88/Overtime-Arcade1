@@ -2011,7 +2011,7 @@ $('ovc').addEventListener('click',e=>{const b=e.target.closest('[data-a="simback
 
 
 /* ---------- updates: a small version tag, and a notice when the live site has a newer version ---------- */
-const BUILD='99-1798400000';
+const BUILD='100-1798500000';
 {const tag=document.createElement('span');tag.className='buildtag';tag.textContent='Version '+BUILD.split('-')[0];document.querySelector('.top a').after(tag);
   let shown=false;const check=()=>{if(shown||!navigator.onLine)return;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&m[1]!=='__BUILD__'){shown=true;if(onNewBuild(m[1]))return;const b=document.createElement('div');b.className='updbar';b.innerHTML=`<span>A new version of Pin High is ready.</span><button class="go" type="button">Update now</button>`;b.querySelector('button').onclick=()=>{location.reload()};document.body.append(b)}}).catch(()=>{})};
   setTimeout(check,4000);setInterval(check,180000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()})}
@@ -2435,16 +2435,14 @@ const recDay=()=>'v95';
     if(ok)H.pin=ok}
   const wr=rng(hashStr('recwind:'+day+':'+H.i));H.wind={s:Math.max(REC.windMin,Math.round(((H.wind&&H.wind.s)||0)*REC.wind*(.6+wr()*.8))),a:wr()*6.283};
   if(wr()<REC.galeP){H.wind={s:Math.round(REC.gale[0]+wr()*(REC.gale[1]-REC.gale[0])),a:wr()*6.283};H.gale=1;const ws=H.wind.s;setTimeout(()=>{try{note('','💨 Strong wind on this hole: '+ws+' mph',3)}catch(e){}},1800)}}}catch(e){}return H}}
-/* Record Mode: no shot goes past 400 yards, the same cap as everywhere else */
-/* Blake's drives: 350 to 400 yards everywhere but the Long Drive contest, Record Mode included (carry held to 385, the roll stops at 400) */
+/* Blake's drives: the carry is held to 385 yards everywhere but the Long Drive contest, Record Mode included. The bounce and roll are never stopped, so a drive can run past 400. */
 const BLAKE={carryMax:385,max:400};
 const capOn=()=>S&&club!==PUTTER&&(S.mode==='rec'||(S.mode!=='ld'&&mine()));
 {const _lb=launchBall;launchBall=function(pw,e){const R=_lb.apply(this,arguments);try{if(capOn()&&R&&R.vx!=null){const sc=f=>{R.vx*=f;R.vy*=f;R.vz*=f;R.v0*=f},rec=S.mode==='rec',cm=rec?REC.carryMax:BLAKE.carryMax;
   if(rec&&club<=2)sc(REC.drv);for(let k=0;k<6;k++){const L=predictLand(R),c=hyp(L.x-R.x,L.z-R.z);if(c<=cm)break;sc(Math.pow(cm/c,.8)*.995)}}}catch(err){}return R}}
-{const _sb=stepBall;stepBall=function(dt){const r=_sb.apply(this,arguments);try{const B=S&&S.ball;if(B&&B.roll&&S.shotStart&&S.shotClub!==PUTTER&&S.mode!=='rec'&&S.mode!=='ld'&&mine()){const dx=B.x-S.shotStart.x,dz=B.z-S.shotStart.z,dd=hyp(dx,dz);if(dd>BLAKE.max){B.x=S.shotStart.x+dx/dd*BLAKE.max;B.z=S.shotStart.z+dz/dd*BLAKE.max;B.vx=0;B.vz=0}}
-    if(B&&S.mode==='rec'&&B.roll&&S.shotStart){const dx=B.x-S.shotStart.x,dz=B.z-S.shotStart.z,dd=hyp(dx,dz);
-    if(S.shotClub!==PUTTER&&dd>REC.max){B.x=S.shotStart.x+dx/dd*REC.max;B.z=S.shotStart.z+dz/dd*REC.max;B.vx=0;B.vz=0}
-    else if(S.shotClub!==PUTTER&&REC.grip){const sf=surfAt(B.x,B.z);if(sf==='G'||sf==='X'){const f=Math.exp(-REC.grip*dt);B.vx*=f;B.vz*=f}}
+{const _sb=stepBall;stepBall=function(dt){const r=_sb.apply(this,arguments);try{const B=S&&S.ball;
+    if(B&&S.mode==='rec'&&B.roll&&S.shotStart){
+    if(S.shotClub!==PUTTER&&REC.grip){const sf=surfAt(B.x,B.z);if(sf==='G'||sf==='X'){const f=Math.exp(-REC.grip*dt);B.vx*=f;B.vz*=f}}
     else{const w=HOLE.wind,sp=hyp(B.vx,B.vz);if(w&&w.s&&sp>.05){const sf=surfAt(B.x,B.z);if(sf==='G'||sf==='X'){B.vx+=Math.sin(w.a)*w.s*REC.putw*dt;B.vz+=Math.cos(w.a)*w.s*REC.putw*dt}}}}}catch(err){}return r}}
 /* Record Mode putting: no target mark on the meter, no distance readout, no "plays like", no caddie read. You read it yourself, wind included. */
 {const _md=meterDraw;meterDraw=function(){const r=_md.apply(this,arguments);try{if(S&&S.mode==='rec'&&club===PUTTER){$('mTgt').style.display='none';const m=meter;$('mLab').textContent=!m?(TOUCH?'TAP TO PUTT':'SPACE TO PUTT'):m.st===1?'SET YOUR SPEED':'HIT THE LINE'}}catch(e){}return r}}
@@ -2456,7 +2454,7 @@ function recBest(){const O=OU(),u=O&&O.get();if(!u)return null;return O.local().
 function recFill(el,me,n,w){const O=OU();if(!el||!O)return;el.dataset.w=w||'all';O.rankings(w).then(v=>{if(el.dataset.w!==(w||'all'))return;if(!el.isConnected)return;el.innerHTML=v.rows.length?O.table(v.rows,me,n):'<p class="rk-empty">No scores yet. Be the first on the board!</p>';
   const lab=el.parentNode&&el.parentNode.querySelector('.rk-src');if(lab)lab.textContent='Everyone’s best scores, kept forever. '+(v.online?'Live.':v.offline?'Offline right now: showing scores from this device.':'Scores from this device.')})}
 function recBadges(){const O=OU();if(!O||!O.badges)return'';const B=O.badges();return`<div class="bdgs">${B.list.map(b=>{const on=B.have.includes(b.id);return`<span class="bdg${on?' on':''}" title="${esc(b.d)}">${b.i} ${esc(b.n)}${b.id==='bh'&&!on?` ${B.birdies}/9`:''}${on?' ✓':''}</span>`}).join('')}</div>`}
-function recRules(){return`The Gauntlet, a 9-hole course you only play here, every hole different (par ${(COURSES[REC.course].pars||[]).slice(REC.range[0],REC.range[1]).reduce((a,b)=>a+b,0)||36}) at its hardest: a tiny sweet spot, drives that top out at 400 yards, bending holes with a narrow fairway down the middle, water hugging both sides, pot bunkers in the drive zone and a few big trees in the way on every hole, a gallery that reacts to every shot, tiny, sloped, rock-hard, lightning-fast greens ringed with sand and backed by water on the longer holes, long par 3s, a light breeze, no tap-ins, and no putting help: no line, no target, no read. No simulating. A good round is around 15 over par, and a near-perfect one is around even. Hole in one on a par 3 here and it becomes a highlight everyone can watch. The holes, pins and wind are the same for everyone, every time, and the rankings are kept forever.`}
+function recRules(){return`The Gauntlet, a 9-hole course you only play here, every hole different (par ${(COURSES[REC.course].pars||[]).slice(REC.range[0],REC.range[1]).reduce((a,b)=>a+b,0)||36}) at its hardest: a tiny sweet spot, drives that carry up to 385 yards and can bounce and roll past 400, bending holes with a narrow fairway down the middle, water hugging both sides, pot bunkers in the drive zone and a few big trees in the way on every hole, a gallery that reacts to every shot, tiny, sloped, rock-hard, lightning-fast greens ringed with sand and backed by water on the longer holes, long par 3s, a light breeze, no tap-ins, and no putting help: no line, no target, no read. No simulating. A good round is around 15 over par, and a near-perfect one is around even. Hole in one on a par 3 here and it becomes a highlight everyone can watch. The holes, pins and wind are the same for everyone, every time, and the rankings are kept forever.`}
 function recSignIn(msg){const O=OU(),L=O?O.list():[];
   showCard(`<h2>🏆 Record Mode</h2><p>Pick a username for the rankings. It’s how everyone sees your score.</p>
   <div class="row"><input id="recU" maxlength="16" placeholder="Your username" aria-label="Username" autocomplete="off" style="font:700 18px var(--body);padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:#0b0f11;color:var(--fg);min-width:0;flex:1 1 180px"><button class="go" type="button" data-a="recsign">Sign in</button></div>
